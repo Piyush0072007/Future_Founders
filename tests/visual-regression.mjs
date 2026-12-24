@@ -140,9 +140,15 @@ try{
       for(let i=0;i<10;i++){
         await bowl.click();
         assert.equal(await bowl.getAttribute('aria-busy'),'true');
+        const selected=await p.locator('#brief-slip-text').textContent();
+        assert(selected&&selected.trim().length>0);
         if(i===0){await p.waitForTimeout(900);await p.screenshot({path:join(out,'fishbowl-drawing-'+key+'.png')});}
         await p.waitForFunction(()=>!document.querySelector('#fishbowl').classList.contains('drawing'));
-        seen.add(await p.locator('#brief-text').textContent());
+        const result=await p.locator('#brief-text').textContent();
+        assert.equal(result,'“'+selected+'”');
+        assert(await p.locator('.brief-slip').isVisible());
+        assert.equal(await p.locator('.brief-slip').evaluate(el=>getComputedStyle(el).opacity),'1');
+        seen.add(result);
       }
       assert.equal(seen.size,10);
       await p.screenshot({path:join(out,'fishbowl-'+key+'.png')});

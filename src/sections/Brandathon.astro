@@ -10,7 +10,8 @@ import {event} from '../config/event';
       <button id="fishbowl" class="fishbowl" type="button" aria-label="Draw a random example creative brief" aria-describedby="bowl-instructions">
         <span class="bowl-art"><img loading="lazy" src="/assets/bowl.webp" alt="Glass fish bowl filled with thermocol balls" width="720" height="720"/><span class="bowl-light" aria-hidden="true"></span></span>
         <span class="bowl-pick" aria-hidden="true"></span>
-        <span class="draw-ball" aria-hidden="true"><span class="ball-half ball-top"></span><span class="ball-half ball-bottom"></span><span class="brief-slip"><span>✦</span><b>YOUR BRIEF</b></span></span>
+        <span class="draw-ball" aria-hidden="true"><span class="ball-half ball-top"></span><span class="ball-half ball-bottom"></span></span>
+        <span class="brief-slip" aria-hidden="true"><span class="brief-slip-label">✦ &nbsp; EXAMPLE BRIEF</span><strong id="brief-slip-text"></strong></span>
         <span class="bowl-cta"><span id="bowl-action">Draw a brief</span><span aria-hidden="true">＋</span></span>
       </button>
       <div class="brief-box" aria-live="polite"><span class="eyebrow">Example creative brief</span><strong id="brief-text">“{event.briefs[0]}”</strong><p id="brief-instructions">Here's a sample to get you thinking. Draw another to practise. The real briefs are a surprise on the day.</p><p class="brief-task">Imagine who would buy it, give it a name and pitch your brand in three minutes.</p></div>

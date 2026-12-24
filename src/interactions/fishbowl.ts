@@ -6,7 +6,8 @@ export function initFishbowl(){
   const bowl = document.querySelector<HTMLButtonElement>('#fishbowl');
   const brief = document.querySelector<HTMLElement>('#brief-text');
   const action = document.querySelector<HTMLElement>('#bowl-action');
-  if(!bowl || !brief || !action) return;
+  const paper = document.querySelector<HTMLElement>('#brief-slip-text');
+  if(!bowl || !brief || !action || !paper) return;
   const next = createBriefDraw(event.briefs.length);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const pointer = matchMedia('(hover: hover) and (pointer: fine)');
@@ -46,10 +47,16 @@ export function initFishbowl(){
   bowl.addEventListener('click',()=>{
     if(bowl.classList.contains('drawing')) return;
     const index = next();
+    const selected = event.briefs[index];
+    // The paper and the accessible text below must share the same selected brief.
+    // Update the paper before the unfolding animation starts.
+    delete bowl.dataset.drawn;
+    paper.textContent = selected;
     const update = () => {
       clearTimeout(timer);
       finishDraw=null;
-      brief.textContent = '“'+event.briefs[index]+'”';
+      brief.textContent = '“'+selected+'”';
+      bowl.dataset.drawn = '';
       action.textContent = 'Draw another brief';
       bowl.classList.remove('drawing');
       bowl.removeAttribute('aria-busy');
