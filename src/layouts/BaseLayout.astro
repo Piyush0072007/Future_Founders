@@ -1,0 +1,34 @@
+---
+import {event,pages,metaTitle,metaDescription} from '../config/event';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/motion.css';
+import '../styles/print.css';
+const {i=0,title=metaTitle,description=metaDescription,notFound=false}=Astro.props;
+const url=event.canonical+'/'+pages[i][0], image=event.canonical+'/assets/social-'+i+'.jpg'
+const schema:any = {'@context':'https://schema.org','@type':'Event',name:event.name+' – '+event.subtitle,description:metaDescription,startDate:event.startDate,eventAttendanceMode:'https://schema.org/OfflineEventAttendanceMode',eventStatus:'https://schema.org/EventScheduled',location:{'@type':'Place',name:event.venue,address:{'@type':'PostalAddress',addressLocality:'Raipur',addressRegion:'Chhattisgarh',addressCountry:'IN'}},organizer:{'@type':'Organization',name:event.organizer},isAccessibleForFree:true,offers:{'@type':'Offer',price:0,priceCurrency:'INR',url:event.registration},image:image};
+schema.url=event.canonical+'/'
+schema.subEvent=pages.slice(1,4).map(([slug,name,line],j)=>({'@type':'Event',name,description:line,startDate:event.startDate.slice(0,10),location:schema.location,url:event.canonical+'/'+slug,image:event.canonical+'/assets/social-'+(j+1)+'.jpg',isAccessibleForFree:true}))
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{title}</title>
+<meta name="description" content={description}/>
+<meta name="theme-color" content="#062553"/>
+<link rel="canonical" href={notFound?event.canonical+'/404':url}/>
+<link rel="icon" href="/assets/icon-32.png" type="image/png"/>
+<link rel="apple-touch-icon" href="/assets/icon-192.png"/>
+<link rel="manifest" href="/site.webmanifest"/>
+<link rel="preload" href="/assets/fonts/display.woff" as="font" type="font/woff" crossorigin/>
+<link rel="preload" href="/assets/fonts/body.woff" as="font" type="font/woff" crossorigin/>
+<meta property="og:type" content="website"/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={url}/><meta property="og:image" content={image}/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/>
+<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/><meta name="twitter:image" content={image}/>
+{!notFound&&<script type="application/ld+json" set:html={JSON.stringify(schema)}/>}
+</head>
+<body id="top">
+<slot/>
+</body>
+</html>

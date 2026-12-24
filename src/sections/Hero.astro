@@ -1,0 +1,29 @@
+---
+import {event} from '../config/event';
+import Logo from '../components/Logo.astro';
+import Countdown from '../components/Countdown.astro';
+---
+<section class="hero wrap" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="small-line"></span> <span>{event.arena}</span> <span class="eyebrow-separator">/</span> <span class="event-date">{event.dateShort}</span></div>
+    <div class="hero-brand">
+      <Logo eager class="hero-logo"/>
+      <button class="arrow-launch" type="button" aria-label="Launch the Future Founders arrow"><img src="/assets/arrow.png" width="151" height="132" alt=""/></button>
+    </div>
+    <p class="hero-tagline">{event.tagline}</p>
+    <h1 id="hero-title">{event.heroLead} <em>{event.heroAccent}</em></h1>
+    <p class="hero-description">Pitch your idea. Build a brand. Get in a room with a founder. An entrepreneurship summit for students in Raipur.</p>
+    <div class="hero-ctas">
+      <a class="button primary magnetic" href={event.registration} target="_blank" rel="noopener noreferrer" data-cursor="Register">Register free</a>
+      <a class="button outline" href={event.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+    </div>
+    <div class="hero-meta"><span class="free-pill">FREE ENTRY</span><span>{event.venue}, Raipur</span><span>Class 9 – Undergraduate</span></div>
+  </div>
+  <div class="hero-art">
+    <div class="hero-art-image"><picture><source media="(max-width: 600px)" srcset="/assets/hero-600.webp"/><img src="/assets/hero.webp" alt="" width="960" height="1200" fetchpriority="high"/></picture></div>
+    <canvas class="ambient" aria-hidden="true"></canvas>
+    <div class="art-top"><span class="status-line"></span><span>Presented by {event.organizer} · Part of the {event.conclave}</span></div>
+    <div class="art-caption"><p>{event.posterLine}</p><Countdown target={event.startDate} label="The stage opens in"/></div>
+  </div>
+</section>
+<div class="from-to wrap"><span>From curiosity</span><svg aria-hidden="true" viewBox="0 0 600 28" preserveAspectRatio="none"><path class="draw-thread" d="M0 20 C180 22 325 27 515 5 L589 5 M578 1 L589 5 L578 10" pathLength="1"/></svg><span>to founder.</span></div>

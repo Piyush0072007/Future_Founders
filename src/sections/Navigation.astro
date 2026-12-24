@@ -1,0 +1,10 @@
+---
+import Logo from '../components/Logo.astro'
+import {pages,event} from '../config/event'
+---
+<a href="#main" class="skip-link">Skip to content</a><div class="scroll-progress"></div>
+<header class="nav"><div class="nav-inner"><a href="/" class="nav-logo"><Logo eager/></a>
+<button class="mobile-menu" aria-expanded="false" aria-controls="nav-links">Menu ☰</button>
+<nav id="nav-links" aria-label="Main navigation"><details><summary>Experiences</summary><div>{pages.slice(1,4).map(([slug,name])=><a href={'/'+slug}>{name}</a>)}</div></details>
+<a href="/founders-canvas">Founder’s Canvas</a><a href="/register#faq">FAQ</a></nav>
+<div class="nav-actions"><span data-days-ticker data-target={event.startDate}></span><a class="button nav-cta" href="/register">Register free</a></div></div></header>

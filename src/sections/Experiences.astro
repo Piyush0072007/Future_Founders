@@ -1,0 +1,11 @@
+---
+import {event,inr} from '../config/event';
+---
+<section id="experiences" class="section experience-section wrap">
+  <div class="section-heading reveal"><div class="eyebrow"><span class="small-line"></span> The experience</div><h2>Three experiences.<br/><em>One stage.</em></h2><p>Take your first step into entrepreneurship by actually doing it. No finished startup required — bring an idea, or just curiosity.</p></div>
+  <div class="experience-grid">
+    <a class="experience-card tilt card-navy" style="view-transition-name:scene1" href="/pitchtank"><div class="experience-top"><span>01 / Round 1</span><span class="link-mark">Enter</span></div><div class="card-art art-pitch" aria-hidden="true"><span class="orbital"></span><span class="orbital"></span><b>5:00</b><i></i></div><h3>PitchTank</h3><p>Pitch your business idea to a jury and answer their questions.</p><strong>{inr(event.prizes.winner)} winner · {inr(event.prizes.runnerUp)} runner-up</strong></a>
+    <a class="experience-card tilt card-peach" style="view-transition-name:scene2" href="/brandathon"><div class="experience-top"><span>02 / Round 2</span><span class="link-mark">Enter</span></div><div class="card-art art-brand" aria-hidden="true"><div class="brand-sphere"></div><div class="brand-cube"></div><div class="brand-cone"></div></div><h3>Brandathon</h3><p>A surprise brief, a new team and one hour to turn it into a brand.</p><strong>{event.prizes.brand}</strong></a>
+    <a class="experience-card tilt card-blue" style="view-transition-name:scene3" href="/meet-da-founder"><div class="experience-top"><span>03 / Keynote</span><span class="link-mark">Enter</span></div><div class="card-art art-founder" aria-hidden="true"><div class="mini-spot"></div><div class="mini-chair"></div></div><h3>Meet Da Founder</h3><p>Keynote by an entrepreneur featured on Shark Tank India, followed by live Q&A.</p><strong>Keynote + interactive Q&A</strong></a>
+  </div>
+  </section>

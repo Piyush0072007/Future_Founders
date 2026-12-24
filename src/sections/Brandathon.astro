@@ -1,0 +1,18 @@
+---
+import {event} from '../config/event';
+---
+<section id="brandathon" class="section wrap">
+  <div class="section-heading reveal"><div class="eyebrow"><span class="small-line"></span> Round 2</div><h2>Draw. Build. <em>Present.</em></h2><p>A surprise brief, a new team and one hour to turn it into a brand.</p></div>
+  <div class="brand-layout">
+    <div class="bowl-panel">
+      <div class="bowl-caption"><span>THE FISH BOWL</span><span>01–10 / Examples</span></div>
+      <button id="fishbowl" class="fishbowl" type="button" aria-label="Draw a random example creative brief"><img loading="lazy" src="/assets/bowl.webp" alt="Glass fish bowl filled with thermocol balls" width="720" height="720"/><span class="draw-ball" aria-hidden="true"></span><span class="bowl-cta">Draw a brief <span aria-hidden="true">＋</span></span></button>
+      <div class="brief-box" aria-live="polite"><span class="eyebrow">Example creative brief</span><strong id="brief-text">“{event.briefs[0]}”</strong><p>Examples only. The real briefs are a surprise on the day.</p></div>
+    </div>
+    <div class="brand-flow">
+      {event.brandSteps.map(([name,desc],i)=><div class="flow-step reveal"><span class="flow-num">0{i+1}</span><div><h3>{name}</h3><p>{desc}</p></div></div>)}
+      <div class="brand-clock"><div class="small-ring"><span>60<small>MIN</small></span></div><p><b>Build it in the war room.</b> Decide who the product is for before you design anything. Lock a name, a one-line promise and two colours early. Keep the last 10 minutes to rehearse and give every member a part.</p></div>
+    </div>
+  </div>
+  <div class="reasons"><div><h3>Meet your team</h3><p>Illustration only. Each row is a sample team.</p><div id="people">{Array.from("ABCDEFGH").map(x=><b>{x}</b>)}</div><button id="shuffle" class="button primary">Shuffle my team</button></div><div class="dial brief-ring"><b>60</b>minutes</div><div><p class="reveal">Who is it for?</p><p class="reveal">Choose a name, a promise and two colours.</p><p class="reveal">Leave ten minutes to rehearse together.</p></div></div><div class="award-banner reveal"><div><div class="eyebrow">At stake</div><h3>Best Brand<br/><em>Award.</em></h3></div><div class="trophy" aria-hidden="true"><div class="trophy-cup"></div><div class="trophy-base"></div></div><p>Turn a surprise idea into a brand worth remembering.</p></div>
+</section>

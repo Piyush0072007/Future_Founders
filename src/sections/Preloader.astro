@@ -1,0 +1,9 @@
+---
+import Logo from '../components/Logo.astro';
+---
+<div class="preloader" hidden aria-hidden="true">
+  <div class="preloader-line"><svg viewBox="0 0 300 100"><path d="M8 78 Q110 124 265 15" pathLength="1" /></svg></div>
+  <Logo eager/>
+  <img class="preloader-arrow" src="/assets/arrow.png" alt="" width="151" height="132"/>
+  <button type="button" class="preloader-skip">Skip intro</button>
+</div>

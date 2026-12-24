@@ -1,0 +1,14 @@
+---
+import Shell from '../layouts/Shell.astro'
+import Brand from '../sections/Brandathon.astro'
+import Questions from '../components/Questions.astro'
+---
+<Shell i={2}><Brand/><Questions items={[['Can I keep my old team?','No. Teams are randomly sorted without previous teammates.'],['Where do we build?','In the war room for one hour.'],['How long is the presentation?','Three minutes, then questions from the audience and chair.'],['What can we win?','The Best Brand Award.']]}/></Shell>
+<script>
+const people=document.querySelector('#people')!
+document.querySelector('#shuffle')!.addEventListener('click',()=>{
+const nodes=Array.from(people.children) as HTMLElement[],before=nodes.map(n=>n.getBoundingClientRect())
+for(let i=nodes.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));people.insertBefore(people.children[j],people.children[i].nextSibling)}
+people.append(people.firstElementChild!)
+nodes.forEach((n,i)=>{const r=n.getBoundingClientRect();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)n.animate([{transform:'translate('+(before[i].x-r.x)+'px,'+(before[i].y-r.y)+'px)'},{transform:'none'}],{duration:650,easing:'cubic-bezier(.16,1,.3,1)'})})})
+</script>

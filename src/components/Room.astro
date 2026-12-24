@@ -1,0 +1,22 @@
+---
+import {event} from '../config/event'
+---
+<section class="wrap section" id="rehearsal"><div class="room dark"><div><div class="eyebrow">Rehearsal room</div><h2>Take the <em>mic.</em></h2>
+<label>Practice mode <select id="mode"><option value="-1">Full rehearsal</option>{event.stages.map((s,i)=><option value={i}>{s.title}</option>)}</select></label>
+<div class="action-row"><button class="button primary" id="start">Start</button><button class="button light-outline" id="reset">Reset</button><button class="button light-outline" id="full">Fullscreen</button></div>
+<label><input type="checkbox" id="bell"/> End bell</label></div>
+<div class="dial"><b id="clock">05:00</b><span role="status" id="phase">The Launchpad</span></div></div></section>
+<script>
+import {event} from '../config/event'
+const room=document.querySelector('.room')!,mode=document.querySelector<HTMLSelectElement>('#mode')!,start=document.querySelector<HTMLButtonElement>('#start')!,clock=document.querySelector<HTMLElement>('#clock')!,phase=document.querySelector('#phase')!,bell=document.querySelector<HTMLInputElement>('#bell')!,full=document.querySelector<HTMLButtonElement>('#full')!
+let index=0,left=0,end=0,task=0,audio:AudioContext|undefined
+function duration(){return event.stages[index].minutes*60000}
+function render(){let n=Math.ceil(left/1000);clock.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');clock.parentElement!.style.setProperty('--fill',100*left/duration()+'%')}
+function reset(){clearInterval(task);task=0;index=Math.max(0,+mode.value);left=duration();phase.textContent=event.stages[index].title;start.textContent='Start';render()}
+function tick(){left=end-Date.now();while(left<=0){if(bell.checked&&audio){const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=660;g.gain.value=.055;g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.8);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.8)}
+if(+mode.value>=0||index===event.stages.length-1){left=0;clearInterval(task);task=0;start.textContent='Restart';phase.textContent='Practice complete';break}
+index++;end+=duration();left=end-Date.now();phase.textContent=event.stages[index].title}render()}
+start.onclick=()=>{if(task){tick();if(task){clearInterval(task);task=0;start.textContent='Resume'}return}if(!left)reset();end=Date.now()+left;task=window.setInterval(tick,150);start.textContent='Pause'}
+bell.onchange=()=>{if(bell.checked){audio??=new AudioContext();audio.resume()}}
+mode.onchange=reset;document.querySelector('#reset')!.addEventListener('click',reset);full.hidden=!document.fullscreenEnabled;full.onclick=()=>document.fullscreenElement?document.exitFullscreen():room.requestFullscreen();document.onfullscreenchange=()=>full.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';reset()
+</script>

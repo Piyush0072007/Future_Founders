@@ -1,0 +1,4 @@
+---
+const {items}=Astro.props
+---
+<section class="wrap section"><h2>Quick <em>answers.</em></h2><div class="faq-list">{items.map(([q,a])=><details><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div></section>

@@ -1,0 +1,7 @@
+---
+import {event,faq} from '../config/event';
+---
+<section id="faq" class="section wrap faq-section">
+  <div class="section-heading reveal"><div class="eyebrow"><span class="small-line"></span> Frequently asked questions</div><h2>Know before<br/><em>you go.</em></h2></div>
+  <div class="faq-layout"><div class="faq-list">{faq.map(([q,a])=><details><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p>{q==='How do I register?'&&<a href={event.registration} target="_blank" rel="noopener noreferrer">Open registration form</a>}</details>)}</div><aside class="contact-panel"><div class="eyebrow">Still have a question?</div><h3>Let’s talk.</h3><a class="phone" href={event.tel}>{event.phone}</a><a class="button primary" href={event.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp us</a></aside></div>
+</section>

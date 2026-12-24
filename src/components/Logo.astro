@@ -1,0 +1,6 @@
+---
+import {event} from '../config/event';
+const {kind='event', eager=false, class:className=''}=Astro.props;
+const logo=event.logos[kind as keyof typeof event.logos];
+---
+<img class={className} src={`/assets/logos/optimised/${logo.file}-logo.webp`} srcset={kind==='event'?'/assets/logos/optimised/future-founders-logo-small.webp 500w, /assets/logos/optimised/future-founders-logo.webp 1000w':undefined} sizes={kind==='event'?'(max-width: 600px) 220px, 350px':undefined} alt={logo.name} width={logo.width} height={logo.height} loading={eager?'eager':'lazy'} decoding="async" />

@@ -1,0 +1,11 @@
+---
+import Shell from '../layouts/Shell.astro'
+import Canvas from '../sections/FoundersCanvas.astro'
+import Room from '../components/Room.astro'
+import {event} from '../config/event'
+---
+<Shell i={4}><Canvas/><div class="wrap"><h2>Pitch deck <em>checklist.</em></h2><div class="check-items">{event.deck.map(([name,text])=><label><input type="checkbox" class="deck-check"/><span><b>{name}</b> — {text}</span></label>)}</div></div><Room/></Shell>
+<script>
+import {save,read} from '../interactions/storage'
+document.querySelectorAll<HTMLInputElement>('.deck-check').forEach((n,i)=>{n.checked=read('deck'+i,false);n.onchange=()=>save('deck'+i,n.checked)})
+</script>

@@ -1,0 +1,76 @@
+import {event,pages,closeForm} from '../config/event';
+import {copy,read,save} from './storage';
+import {initCountdown} from './countdown';
+const el=<T extends HTMLElement=HTMLElement>(selector:string)=>document.querySelector<T>(selector);
+const all=<T extends HTMLElement=HTMLElement>(selector:string)=>Array.from(document.querySelectorAll<T>(selector));
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function status(selector:string,message:string){const node=el(selector);if(node)node.textContent=message}
+function nav(){const button=el<HTMLButtonElement>('.mobile-menu'),links=el('#nav-links');if(!button||!links)return;
+ function close(){links!.classList.remove('is-open');button!.setAttribute('aria-expanded','false')}
+ button.addEventListener('click',()=>{const open=links.classList.toggle('is-open');button.setAttribute('aria-expanded',String(open))});
+ links.addEventListener('click',e=>{if((e.target as HTMLElement).closest('a'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&button.getAttribute('aria-expanded')==='true'){close();button.focus()}});document.addEventListener('click',e=>{if(!button.contains(e.target as Node)&&!links.contains(e.target as Node))close()});
+}
+function preloader(){
+ const p=el('.preloader');if(!p||reduced())return;
+ try{if(sessionStorage.getItem('ff-intro'))return;sessionStorage.setItem('ff-intro','1')}catch{return}
+ p.hidden=false;p.removeAttribute('aria-hidden');let done=false;let timer=0;
+ const close=()=>{if(done)return;done=true;clearTimeout(timer);p.classList.add('is-exiting');p.setAttribute('aria-hidden','true');p.inert=true;setTimeout(()=>p.hidden=true,460)};
+ p.querySelector('button')?.addEventListener('click',close);document.addEventListener('keydown',e=>{if(e.key==='Escape')close()},{once:true});
+ p.addEventListener('focusout',e=>{if(e.relatedTarget&&!p.contains(e.relatedTarget as Node))close()});
+ document.addEventListener('focusin',e=>{if(!p.contains(e.target as Node))close()});
+ timer=window.setTimeout(close,1650);
+}
+function fishbowl(){
+ const button=el<HTMLButtonElement>('#fishbowl');let index=0;let timer=0;
+ button?.addEventListener('click',()=>{
+  clearTimeout(timer);const next=(index+1+Math.floor(Math.random()*(event.briefs.length-1)))%event.briefs.length;index=next;
+  const update=()=>{status('#brief-text','“'+event.briefs[index]+'”');button.classList.remove('drawing')};
+  if(reduced())update();else{button.classList.remove('drawing');void button.offsetWidth;button.classList.add('drawing');timer=window.setTimeout(update,500)}
+ });
+}
+function questions(){
+ let index=0;el('#next-question')?.addEventListener('click',()=>{index=(index+1)%event.questions.length;status('#question-example','“'+event.questions[index]+'”')});
+ const field=el<HTMLTextAreaElement>('#own-question');if(!field)return;const saved=read('question','');field.value=typeof saved==='string'?saved:'';
+ field.addEventListener('input',()=>status('#question-status',save('question',field.value)?'Saved on this device':'Storage unavailable'));
+ el('#copy-question')?.addEventListener('click',async()=>{const value=field.value.trim();if(!value){status('#question-status','Write your question first.');field.focus();return}status('#question-status',await copy(value)?'Copied to clipboard':'Could not copy. Select and copy the text.')});
+}
+function canvas(){
+ const fields=all<HTMLTextAreaElement>('[data-canvas-field]');const saved=read<unknown>('canvas',[]);fields.forEach((field,i)=>{const val=Array.isArray(saved)?saved[i]:'';field.value=typeof val==='string'?val:''});
+ const syncPrint=()=>fields.forEach((field,i)=>status('[data-print-value="'+i+'"]',field.value));
+ const values=()=>fields.map(f=>f.value);syncPrint();
+ fields.forEach(field=>field.addEventListener('input',()=>{syncPrint();status('#canvas-status',save('canvas',values())?'Saved on this device':'Storage unavailable — copy your notes')}));
+ el('#copy-canvas')?.addEventListener('click',async()=>{const text=event.name+' — My founder’s canvas\n\n'+event.canvas.map(([name,prompt],i)=>name+'\n'+prompt+'\n'+(fields[i]?.value.trim()||'—')).join('\n\n')+'\n\nRehearse aloud: 5 minutes to pitch, 3 minutes of tough questions.';status('#canvas-status',await copy(text)?'Copied to clipboard':'Copy failed. Select and copy your notes.')});
+ el('#print-canvas')?.addEventListener('click',()=>{syncPrint();window.print()});window.addEventListener('beforeprint',syncPrint);
+}
+function checklist(){
+ const fields=all<HTMLInputElement>('[data-check]');const saved=read<unknown>('checklist',[]);fields.forEach((f,i)=>f.checked=Array.isArray(saved)&&saved[i]===true);
+ let last=fields.filter(f=>f.checked).length;
+ function update(celebrate:boolean){
+  const n=fields.filter(f=>f.checked).length;const pct=fields.length?100*n/fields.length:0;const progress=el('#check-progress');if(progress)progress.style.width=pct+'%';el('.progress-track')?.setAttribute('aria-valuenow',String(pct));status('#check-number',n+'/'+fields.length);status('#check-status',n===fields.length?'You’re ready for launch. See you on stage!':n===0?'Start ticking off your launch list.':(fields.length-n)+' things left before launch.');
+  if(celebrate&&n===fields.length&&last<n&&!reduced()){
+    const host=el('.confetti');if(host){host.replaceChildren();for(let i=0;i<22;i++){const p=document.createElement('i');const a=i*Math.PI*2/22;const r=70+Math.random()*115;p.style.setProperty('--x',Math.cos(a)*r+'px');p.style.setProperty('--y',Math.sin(a)*r+'px');p.style.setProperty('--r',Math.random()*360+'deg');host.append(p)}setTimeout(()=>host.replaceChildren(),1000)}
+  }
+  last=n;
+ }
+ fields.forEach(f=>f.addEventListener('change',()=>{const persisted=save('checklist',fields.map(f=>f.checked));update(true);if(!persisted)status('#check-status','Progress updated; storage is unavailable.')}));
+ update(false);
+}
+function share(){
+ const i=Number(el('main')?.dataset.page||0),url=location.origin+'/'+pages[i][0],text=pages[i][3]+' '+event.dateShort+', CPU Raipur. Free entry.';
+ all('[data-share],[data-copy]').forEach(btn=>btn.onclick=async()=>{
+ if(btn.hasAttribute('data-share')&&navigator.share){try{await navigator.share({title:document.title,text,url});return}catch(e){if((e as Error).name==='AbortError')return}}
+ btn.textContent=await copy(btn.hasAttribute('data-copy')?url:text+' '+url)?'Copied!':'Copy unavailable'
+ });
+ all<HTMLAnchorElement>('[data-friend]').forEach(a=>a.href='https://wa.me/?text='+encodeURIComponent(text+' '+url))
+ const menu=el<HTMLDetailsElement>('nav details');document.addEventListener('click',e=>{if(menu&&!menu.contains(e.target as Node))menu.open=false});document.addEventListener('keydown',e=>{if(menu?.open&&e.key==='Escape'){menu.open=false;menu.querySelector('summary')?.focus()}})
+ if(closeForm&&Date.now()>Date.parse(event.deadline))all<HTMLAnchorElement>('a').filter(a=>a.href===event.registration||a.textContent==='Register free').forEach(a=>{a.removeAttribute('href');a.textContent='Registration closed'})
+}
+function logoLaunch(){const launch=el<HTMLButtonElement>('.arrow-launch');launch?.addEventListener('click',()=>{if(reduced())return;const rect=launch.getBoundingClientRect();const img=document.createElement('img');img.src='/assets/arrow.png';img.alt='';img.className='arrow-flight';img.style.left=rect.left+'px';img.style.top=rect.top+'px';document.body.append(img);const animation=img.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+Math.max(100,innerWidth-rect.left)+'px,-'+Math.max(100,rect.top+100)+'px) scale(.7)',opacity:0}],{duration:950,easing:'cubic-bezier(.16,1,.3,1)'});animation.finished.then(()=>img.remove()).catch(()=>img.remove())})}
+function qr(){
+ // Build generates a no-JS fallback; the client regenerates from the exact canonical form URL.
+ const node=el<HTMLImageElement>('#register-qr');if(!node)return;
+ const generate=()=>import('qrcode').then(({default:QRCode})=>QRCode.toDataURL(event.registration,{width:272,margin:4,color:{dark:'#062553',light:'#ffffff'}})).then(url=>node.src=url).catch(()=>{});
+ if('IntersectionObserver'in window){const o=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){o.disconnect();generate()}},{rootMargin:'250px'});o.observe(node)}else generate()
+}
+function analytics(){if(!event.analyticsEnabled)return;document.addEventListener('click',e=>{const a=(e.target as HTMLElement).closest('a[href]') as HTMLAnchorElement|null;if(a?.href===event.registration)window.dispatchEvent(new CustomEvent('ff:analytics',{detail:{event:'register_click'}}))})}
+export function initialize(){const metaTitle=document.title;document.documentElement.classList.add('js');nav();preloader();initCountdown();fishbowl();questions();canvas();checklist();share();logoLaunch();qr();analytics();document.addEventListener('visibilitychange',()=>{document.title=document.hidden?'Come back, founder 🚀':metaTitle})}

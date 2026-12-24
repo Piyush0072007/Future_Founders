@@ -1,0 +1,25 @@
+---
+import {event,inr} from '../config/event';
+---
+<section id="pitchtank" class="dark section pitch-section">
+  <div class="wrap">
+    <div class="section-heading reveal"><div class="eyebrow"><span class="small-line"></span> Round 1 · Pitch day</div><h2>Ten minutes. <em>Three stages.</em></h2><p>Ten focused minutes. A jury, your idea, and the chance to turn belief into conviction.</p></div>
+    <div class="pitch-prize reveal"><div><span>Winner</span><strong class="gold" data-countup={event.prizes.winner}>{inr(event.prizes.winner)}</strong></div><div><span>Runner-up</span><strong class="gold" data-countup={event.prizes.runnerUp}>{inr(event.prizes.runnerUp)}</strong></div><p>Judged on <b>pitch + presentation + concept.</b></p></div>
+    <div class="pitch-scene" data-pitch-scene>
+      <div class="timer-visual">
+        <div class="timer-sticky" data-pitch-visual>
+          <svg viewBox="0 0 300 300" class="timer-circle" aria-hidden="true"><circle cx="150" cy="150" r="134" class="timer-track"/><circle cx="150" cy="150" r="134" class="timer-ring" pathLength="1"/><circle cx="150" cy="150" r="111" class="timer-inner"/></svg>
+          <div class="timer-content"><span class="eyebrow" data-stage-index>STAGE 01 / 03</span><strong data-stage-time>05:00</strong><span data-stage-title>{event.stages[0].title}</span></div>
+        </div>
+      </div>
+      <div class="stage-list">
+        {event.stages.map((stage,i)=><article class:list={['pitch-stage',i===0&&'active']} data-stage={i}><div class="stage-num">0{i+1}<span>{stage.minutes} MIN</span></div><h3>{stage.title}</h3><p>{stage.description}</p></article>)}
+      </div>
+    </div>
+    <div class="reasons pillars"><b>Pitch</b><b>Presentation</b><b>Concept</b></div><p class="pitch-note reveal">AI, audio and visuals are all allowed. Judges look at <strong>how creatively you present</strong>, not how pretty your deck is. Use AI creatively. A war room is available for preparation.</p>
+    <div class="deck-header"><h3>Your ideal <em>pitch deck.</em></h3><p>Six slides to make the idea count.</p></div>
+    <div class="deck-grid">
+      {event.deck.map(([name,desc],i)=><article class="deck-slide reveal"><span class="slide-number">0{i+1}</span><div class={`deck-icon deck-icon-${i+1}`} aria-hidden="true"><i></i><b></b><span></span></div><h4>{name}</h4><p>{desc}</p></article>)}
+    </div>
+  </div>
+</section>

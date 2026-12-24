@@ -1,0 +1,10 @@
+---
+const {target, label='Until launch', compact=false}=Astro.props;
+---
+<div class:list={['countdown',compact&&'compact-countdown']} data-countdown={target}>
+  <div class="countdown-caption"><span class="pulse-dot"></span>{label}</div>
+  <div class="digits" aria-hidden="true">
+    {['days','hours','minutes','seconds'].map((unit)=><div class="digit"><b data-unit={unit}>--</b><span>{unit}</span></div>)}
+  </div>
+  <span class="sr-only" aria-live="polite" data-countdown-live>Countdown to the event</span>
+</div>

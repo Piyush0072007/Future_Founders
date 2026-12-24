@@ -1,0 +1,14 @@
+---
+import {event} from '../config/event';
+---
+<section id="canvas" class="section wrap canvas-section">
+  <div class="section-heading reveal"><div class="eyebrow"><span class="small-line"></span> Your preparation</div><h1>The Founder’s<br/><em>Canvas.</em></h1><p>Six boxes. The backbone of a pitch. Fill these in now, then take them with you.</p></div>
+  <div class="canvas-paper" id="canvas-paper">
+    <div class="paper-head"><div><span>FUTURE FOUNDERS</span><h3>My founder’s canvas</h3></div><span class="save-indicator" role="status" id="canvas-status">Saved on this device</span></div>
+    <div class="canvas-grid">
+      {event.canvas.map(([name,prompt],i)=><div class="canvas-cell"><label for={`canvas-${i}`}><span>0{i+1}</span>{name}</label><p id={`prompt-${i}`}>{prompt}</p><textarea id={`canvas-${i}`} data-canvas-field={i} aria-describedby={`prompt-${i}`} rows="4" maxlength="4000" placeholder="Start here…"></textarea><p class="print-value" data-print-value={i}></p></div>)}
+    </div>
+    <p class="rehearse">Rehearse aloud: 5 minutes to pitch, 3 minutes of tough questions.</p>
+    <div class="canvas-actions"><button id="print-canvas" class="button primary" type="button">Print / Save as PDF</button><button id="copy-canvas" class="button outline" type="button">Copy to notes</button></div>
+  </div>
+</section>

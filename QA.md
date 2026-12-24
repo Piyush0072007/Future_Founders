@@ -1,0 +1,5 @@
+# Multi-page QA
+
+All six pages loaded in browser frames at 1280 and 375 pixels without horizontal overflow. At both widths the ticker displayed 17 days, rehearsal start changed to Pause on both pages, the fish bowl drew a different example, the question generator advanced and the registration FAQ opened. Static checks verified internal page and fragment targets, direct asset references and ten configured briefs. Independently decoded the QR to the supplied Google Forms link and parsed the calendar with ICAL.js for Sunday 10 January 2027 at 9 AM IST, Columbia Professional University, Raipur, Chhattisgarh.
+
+Pending verification includes physical mobile touch, all ten draws, full timer progression, curtain, ring, preloader, magnetic and transition animations, operating system reduced motion, native sharing, PDF output, calendar app import and external recipients. The local Chromium executable is missing, so no Lighthouse scores, LCP or CLS measurements are available. Confirm start time, closing time (assumed end of January 6 IST), hidden keynote and canonical domain before launch.
