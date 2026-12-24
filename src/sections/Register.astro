@@ -10,7 +10,7 @@ import Countdown from '../components/Countdown.astro';
       <div class="eyebrow"><span class="small-line"></span> {event.dateShort} · Raipur</div>
       <Heading>Your seat<br/>is <em>waiting.</em></Heading><p>Don’t just imagine what you could become. Take your first step.</p><span class="register-free">Entry is absolutely free.</span>
       <div class="hero-ctas"><a href={event.registration} class="button primary magnetic" target="_blank" rel="noopener noreferrer" data-cursor="Register">Register free</a><a href={event.whatsapp} class="button light-outline" target="_blank" rel="noopener noreferrer">WhatsApp us</a></div>
-      <div class="action-row"><button class="button light-outline" data-share>Share this event</button><button class="button light-outline" data-copy>Copy link</button></div><Countdown target={event.deadline} label={'Registrations close '+event.deadlineLabel} compact/>
+      <div class="action-row"><button class="button light-outline" data-share>Share this event</button><button class="button light-outline" data-copy>Copy link</button></div><Countdown kind="deadline" target={event.deadline} label={'Registrations close '+event.deadlineLabel} compact/>
     </div>
     <div class="qr-panel">
       <div class="eyebrow">Scan or tap to register</div><a href={event.registration} target="_blank" rel="noopener noreferrer" aria-label="Open Future Founders registration form"><img id="register-qr" src="/assets/register-qr.png" alt="QR code for the Future Founders Google registration form" width="272" height="272" /></a><a class="form-text" href={event.registration}>{event.registration}</a><span>{event.dateShort} · FREE</span>

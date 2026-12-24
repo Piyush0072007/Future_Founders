@@ -6,12 +6,18 @@ import {event} from '../config/event';
     <div class="section-heading reveal"><div class="eyebrow"><span class="small-line"></span> 03 · Keynote + Q&A</div><h2>Behind the <em>brand.</em></h2><p>An exclusive keynote by an entrepreneur featured on Shark Tank India, then a live interactive Q&A. Founder to Founder is a creative, orientation-style session with the founder.</p></div>
     <div class="founder-stage" data-founder-stage>
       <picture><source media="(max-width: 600px)" srcset="/assets/stage-600.webp"/><img src="/assets/stage.webp" alt="An empty chair on a stage lit by a warm spotlight, awaiting the founder announcement" width="1440" height="810" loading="lazy"/></picture>
-      <div class="curtain curtain-left"></div><div class="curtain curtain-right"></div>
+      <div class="stage-spotlight" aria-hidden="true"></div><div class="curtain curtain-left" aria-hidden="true"></div><div class="curtain curtain-right" aria-hidden="true"></div>
       <div class="stage-label"><span class="eyebrow">The guest</span><h3>{event.founderName??event.founderPlaceholder}</h3>{event.keynoteTimeConfirmed&&<p>{event.keynoteTime}</p>}</div>
     </div>
+    <div class="stage-replay-row"><button type="button" class="button light-outline stage-replay" id="replay-stage" hidden>Replay stage reveal <span aria-hidden="true">↻</span></button></div>
     <div class="question-panel reveal">
-      <div><span class="eyebrow">Founder to Founder</span><h3>Come with a<br/><em>great question.</em></h3><p id="question-example" aria-live="polite">“{event.questions[0]}”</p><button class="button light-outline" id="next-question" type="button">Next question</button></div>
-      <div><label for="own-question">Your question for the founder</label><textarea id="own-question" rows="4" maxlength="1000" placeholder="What would you ask a founder?"></textarea><div class="action-row"><button type="button" class="button primary" id="copy-question">Copy question</button><button id="card" class="button light-outline">Share as card</button><span id="question-status" role="status">Saved on this device</span></div></div>
+      <div><span class="eyebrow">Founder to Founder</span><h3>Come with a<br/><em>great question.</em></h3><p id="question-example" aria-live="polite">“{event.questions[0]}”</p><div class="action-row"><button class="button light-outline" id="next-question" type="button">Next question</button><button class="button light-outline" id="use-question" type="button">Use this question</button></div></div>
+      <div><label for="own-question">Your question for the founder</label>
+        <p class="question-help" id="question-help">Ask something you'd genuinely like to know. Send it to the Future Founders organising team for consideration in the live Q&amp;A.</p>
+        <textarea id="own-question" rows="4" maxlength="1000" placeholder="What would you ask a founder?" aria-describedby="question-help question-send-note"></textarea>
+        <div class="question-submit"><a class="button primary" id="send-question" href={event.whatsapp} target="_blank" rel="noopener noreferrer"><span aria-hidden="true">↗</span> Send via WhatsApp</a><p id="question-send-note">Opens WhatsApp with your draft. Press Send there to share it with the organisers. A reply or selection for the Q&amp;A is not guaranteed.</p></div>
+        <div class="action-row question-secondary"><button type="button" class="button light-outline" id="copy-question">Copy question</button><button id="card" type="button" class="button light-outline">Share as card</button><span id="question-status" role="status">Draft stays on this device</span></div>
+      </div>
     </div>
     <div class="unlock-heading"><div class="eyebrow">Best pitch & runner-up unlock</div><h3>One stage. <em>More doors.</em></h3></div>
     <div class="unlock-grid">{event.unlocks.map(([name,desc],i)=><article class="unlock-card reveal"><span class="unlock-icon" aria-hidden="true">{['↗','✦','◎'][i]}</span><h4>{name}</h4><p>{desc}</p></article>)}</div>

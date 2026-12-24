@@ -26,7 +26,16 @@ schema.subEvent=pages.slice(1,4).map(([slug,name,line],j)=>({'@type':'Event',nam
 <link rel="preload" href="/assets/fonts/body.woff" as="font" type="font/woff" crossorigin/>
 <meta property="og:type" content="website"/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={url}/><meta property="og:image" content={image}/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/>
 <meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/><meta name="twitter:image" content={image}/>
-{!notFound&&<script type="application/ld+json" set:html={JSON.stringify(schema)}/>}
+{!notFound&&<script is:inline type="application/ld+json" set:html={JSON.stringify(schema)}/>}
+<script is:inline>
+window.addEventListener('pagereveal', function (e) {
+  if (!e.viewTransition) return;
+  const root = document.documentElement;
+  root.dataset.transitioning = 'true';
+  const clear = () => { delete root.dataset.transitioning; };
+  e.viewTransition.finished.then(clear, clear);
+}, { once: true });
+</script>
 </head>
 <body id="top">
 <slot/>

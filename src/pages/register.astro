@@ -1,7 +1,25 @@
+
 ---
 import Shell from '../layouts/Shell.astro'
-import Register from '../sections/Register.astro'
+import RegisterSection from '../sections/Register.astro'
 import Guide from '../sections/DayGuide.astro'
 import FAQ from '../sections/FAQ.astro'
 ---
-<Shell i={5}><Register standalone/><div class="wrap why-strip">Know someone with an idea? <a class="button outline" data-friend href="https://wa.me/" >Bring a friend</a></div><Guide/><FAQ/></Shell>
+
+<Shell i={5}>
+  <RegisterSection standalone />
+
+  <div class="wrap why-strip">
+    Know someone with an idea?
+    <a
+      class="button outline"
+      data-friend
+      href="https://wa.me/"
+    >
+      Bring a friend
+    </a>
+  </div>
+
+  <Guide />
+  <FAQ />
+</Shell>

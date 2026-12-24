@@ -12,6 +12,9 @@ export const event = {
   posterLine: 'Pitch it. Build it. Brand it.',
   dateLabel: 'Sunday, 10 January 2027',
   dateShort: '10 January 2027',
+  // Provisional: confirm with organisers before launch.
+  startTimeProvisional: true,
+  deadlineTimeProvisional: true,
   startDate: '2027-01-10T09:00:00+05:30',
   deadlineLabel: '6 January 2027',
   // End of the registration date in IST. Confirm exact closing time before public launch.

@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {countdownState,splitTime} from '../src/interactions/date.ts';
+const target=Date.parse('2027-01-10T09:00:00+05:30');
+const state=s=>countdownState(target,Date.parse(s));
+test('floor days',()=>assert.equal(state('2026-12-24T09:01:00+05:30').remaining.days,16));
+test('outside 72 hours',()=>assert.equal(state('2027-01-07T08:59:59+05:30').ticker,'3 days to go'));
+test('exactly 72 hours',()=>assert.equal(state('2027-01-07T09:00:00+05:30').ticker,'3 days 0 hrs to go'));
+test('last evening',()=>assert.equal(state('2027-01-09T21:00:00+05:30').ticker,'0 days 12 hrs to go'));
+test('IST midnight before event',()=>assert.equal(state('2027-01-09T18:29:59Z').today,false));
+test('IST midnight event day',()=>assert.equal(state('2027-01-09T18:30:00Z').ticker,'Today'));
+test('event day after start',()=>assert.equal(state('2027-01-10T18:29:59Z').ticker,'Today'));
+test('next IST day',()=>assert.equal(state('2027-01-10T18:30:00Z').ticker,'Event ended'));
+test('expired clamp',()=>assert.deepEqual(splitTime(target,target+1),{days:0,hours:0,minutes:0,seconds:0}));
+
+import {countdownDisplay} from '../src/interactions/date.ts';
+const deadline=Date.parse('2027-01-06T23:59:59+05:30');
+test('registration day still counts down until closing time',()=>assert.equal(countdownDisplay(deadline,Date.parse('2027-01-06T12:00:00+05:30'),'deadline').status,''));
+test('registration countdown closes at actual deadline',()=>assert.equal(countdownDisplay(deadline,deadline,'deadline').status,'Registration closed'));
+test('event countdown says Today on IST event day',()=>assert.equal(countdownDisplay(target,Date.parse('2027-01-10T00:00:00+05:30')).status,'Today'));

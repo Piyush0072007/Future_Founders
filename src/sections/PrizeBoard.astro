@@ -5,8 +5,8 @@ import {event,inr} from '../config/event';
 <div class="wrap">
  <div class="section-heading reveal"><div class="eyebrow"><span class="small-line"></span> The rewards</div><h2>Ideas deserve <br/><em>recognition.</em></h2></div>
  <div class="prize-grid">
-  <article class="prize-card prize-main reveal"><span>PitchTank · Winner</span><strong>{inr(event.prizes.winner)}</strong><div class="prize-orbit" aria-hidden="true"></div></article>
-  <article class="prize-card reveal"><span>PitchTank · Runner-up</span><strong>{inr(event.prizes.runnerUp)}</strong></article>
+  <article class="prize-card prize-main reveal"><span>PitchTank · Winner</span><strong data-countup={event.prizes.winner}>{inr(event.prizes.winner)}</strong><div class="prize-orbit" aria-hidden="true"></div></article>
+  <article class="prize-card reveal"><span>PitchTank · Runner-up</span><strong data-countup={event.prizes.runnerUp}>{inr(event.prizes.runnerUp)}</strong></article>
   <article class="prize-card reveal"><span>Brandathon</span><h3>{event.prizes.brand}</h3></article>
   <article class="prize-card opportunity reveal"><span>Best pitch + runner-up</span><h3>Founder access</h3><p>A second pitch, internships and a behind-the-scenes visit.</p></article>
  </div>

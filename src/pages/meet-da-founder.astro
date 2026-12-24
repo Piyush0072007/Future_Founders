@@ -1,17 +1,110 @@
+
 ---
 import Shell from '../layouts/Shell.astro'
 import Founder from '../sections/MeetDaFounder.astro'
 import Questions from '../components/Questions.astro'
 ---
-<Shell i={3}><Founder/><Questions items={[['Who is speaking?','An entrepreneur featured on Shark Tank India.'],['Can I ask a question?','Yes, during the live Q&A.'],['What is Founder to Founder?','A creative orientation session with the founder.'],['Who unlocks internships?','The best pitch and runner-up.']]}/></Shell>
+
+<Shell i={3}>
+  <Founder />
+  <Questions items={[
+    ['Who is speaking?', 'An entrepreneur featured on Shark Tank India.'],
+    ['Can I ask a question?', 'Yes, during the live Q&A.'],
+    ['What is Founder to Founder?', 'A creative orientation session with the founder.'],
+    ['Who unlocks internships?', 'The best pitch and runner-up.']
+  ]} />
+</Shell>
+
 <script>
-import {event} from '../config/event'
-document.querySelector('#card')!.addEventListener('click',async()=>{
-const input=document.querySelector<HTMLTextAreaElement>('#own-question')!,s=document.querySelector('#question-status')!
-if(!input.value.trim()){input.focus();s.textContent='Write your question first.';return}
-const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d')!;g.fillStyle='#062553';g.fillRect(0,0,1080,1350);g.fillStyle='#ffad45';g.font='bold 42px Inter';g.fillText(event.name,74,120);g.fillText(event.dateShort,74,1250);g.fillStyle='white'
-let lines:string[]=[]
-for(let size=74;size>=20;size-=2){g.font='bold '+size+'px Inter';lines=[''];for(const ch of input.value.trim()){if(ch==='\n'||g.measureText(lines.at(-1)+ch).width>920)lines.push('');if(ch!=='\n')lines[lines.length-1]+=ch}if(lines.length*size*1.3<950){lines.forEach((l,i)=>g.fillText(l,74,650+(i-lines.length/2)*size*1.3));break}if(size===20){s.textContent='Shorten the question to fit the card.';return}}
-c.toBlob(async b=>{if(!b)return;const file=new File([b],'my-question.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
+import { event } from '../config/event'
+
+document.querySelector('#card')!.addEventListener('click', async () => {
+  const input = document.querySelector<HTMLTextAreaElement>('#own-question')!
+  const s = document.querySelector('#question-status')!
+
+  if (!input.value.trim()) {
+    input.focus()
+    s.textContent = 'Write your question first.'
+    return
+  }
+
+  const c = document.createElement('canvas')
+  c.width = 1080
+  c.height = 1350
+
+  const g = c.getContext('2d')!
+
+  g.fillStyle = '#062553'
+  g.fillRect(0, 0, 1080, 1350)
+
+  g.fillStyle = '#ffad45'
+  g.font = 'bold 42px Inter'
+  g.fillText(event.name, 74, 120)
+  g.fillText(event.dateShort, 74, 1250)
+  g.fillStyle = 'white'
+
+  let lines: string[] = []
+
+  for (let size = 74; size >= 20; size -= 2) {
+    g.font = 'bold ' + size + 'px Inter'
+    lines = ['']
+
+    for (const ch of input.value.trim()) {
+      if (
+        ch === '\n' ||
+        g.measureText(lines.at(-1) + ch).width > 920
+      ) {
+        lines.push('')
+      }
+
+      if (ch !== '\n') {
+        lines[lines.length - 1] += ch
+      }
+    }
+
+    if (lines.length * size * 1.3 < 950) {
+      lines.forEach((l, i) =>
+        g.fillText(
+          l,
+          74,
+          650 + (i - lines.length / 2) * size * 1.3
+        )
+      )
+      break
+    }
+
+    if (size === 20) {
+      s.textContent = 'Shorten the question to fit the card.'
+      return
+    }
+  }
+
+  c.toBlob(async b => {
+    if (!b) return
+
+    const file = new File(
+      [b],
+      'my-question.png',
+      { type: 'image/png' }
+    )
+
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] })
+        return
+      } catch (e) {
+        if (e instanceof Error && e.name === 'AbortError') {
+          return
+        }
+      }
+    }
+
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(b)
+    a.download = file.name
+    a.click()
+
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+  })
 })
 </script>

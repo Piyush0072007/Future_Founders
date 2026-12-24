@@ -5,12 +5,14 @@ import Footer from '../sections/Footer.astro'
 import Preloader from '../sections/Preloader.astro'
 import {pages,event,posters} from '../config/event'
 import '../styles/multi.css'
+import '../styles/batch01.css'
+import SignatureScene from '../components/SignatureScene.astro'
 const {i}=Astro.props, [slug,name,line]=pages[i], experience=i>0&&i<4, next=pages[i===3?5:i+1]
 ---
 <Base title={i?name+' | Future Founders • '+event.dateShort:undefined} description={i?line+' '+pages[i][3]+' '+event.venue+', '+event.city+'. Free entry.':undefined} i={i}>
 {!i&&<Preloader/>}<Navigation/>
 <main id="main" data-page={i}>
-{experience&&<><section class:list={['intro',i!==2?'dark':'orange',slug]} style={'view-transition-name:scene'+i}><div class="wrap"><div class="eyebrow">Experience 0{i} &nbsp; / &nbsp; {event.dateShort}</div><h1>{name.toUpperCase()}</h1><p>{line}</p><slot name="lead"/>{posters[slug]&&<a download href={posters[slug]}>Download poster</a>}</div></section>
+{experience&&<><section class:list={['intro',i!==2?'dark':'orange',slug]}><div class="wrap intro-grid"><div class="intro-copy"><div class="eyebrow">Experience 0{i} &nbsp; / &nbsp; {event.dateShort}</div><h1>{name.toUpperCase()}</h1><p>{line}</p><slot name="lead"/>{posters[slug]&&<a download href={posters[slug]}>Download poster</a>}<div class="intro-actions"><a href="/register" class="button primary magnetic" data-cursor="Register">Register free</a><a href={'#'+(i===3?'founder':slug)} class:list={['button',i===2?'outline':'light-outline']}>Explore experience ↓</a></div></div><SignatureScene kind={slug}/></div></section>
 <div class="bar"><strong>{name}</strong><a href="/register" class="button primary">Register free</a></div></>}
 <slot/>
 {experience&&<div class="wrap next">{i===3&&<a class="button outline" href="/founders-canvas">Prepare with Founder’s Canvas</a>}<a href={'/'+next[0]}><span class="eyebrow">{i===3?'Your next step':'Next experience'}</span><h2>{next[1]}</h2><em>{next[2]}</em></a></div>}
@@ -18,6 +20,6 @@ const {i}=Astro.props, [slug,name,line]=pages[i], experience=i>0&&i<4, next=page
 <script>
 import {initialize} from '../interactions/index'
 import {initMotion} from '../motion/engine'
-initialize();initMotion().catch(()=>{})
+initialize();initMotion().catch(error=>console.warn('Future Founders motion fallback:',error))
 </script>
 </Base>

@@ -1,0 +1,37 @@
+---
+import {event} from '../config/event';
+interface Props {kind:string}
+const {kind}=Astro.props;
+---
+<figure class:list={['signature-scene',`signature-${kind}`]} data-signature>
+  {kind==='pitchtank' ? <>
+    <svg viewBox="0 0 640 440" role="img" aria-label="Gold stopwatch surrounded by theatre spotlights">
+      <defs>
+        <radialGradient id="dial-bg"><stop stop-color="#163969"/><stop offset="1" stop-color="var(--darker)"/></radialGradient>
+        <linearGradient id="beam" x1="0" x2="0" y1="0" y2="1"><stop stop-color="var(--gold)" stop-opacity=".65"/><stop offset=".55" stop-color="var(--gold)" stop-opacity=".17"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient>
+        <linearGradient id="ring-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--cream)"/><stop offset=".35" stop-color="var(--gold)"/><stop offset="1" stop-color="var(--burnt)"/></linearGradient>
+      </defs>
+      <ellipse cx="320" cy="389" rx="249" ry="24" fill="var(--navy)" stroke="var(--gold)" stroke-opacity=".24"/>
+      <path class="signature-beam beam-left" d="M75 0 L370 406 L76 406 Z" fill="url(#beam)"/>
+      <path class="signature-beam beam-right" d="M565 0 L566 406 L270 406 Z" fill="url(#beam)"/>
+      <g class="watch">
+        <path d="M320 70 V42 M296 42 H344" stroke="url(#ring-metal)" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="320" cy="220" r="145" fill="url(#dial-bg)" stroke="url(#ring-metal)" stroke-width="3"/>
+        <circle cx="320" cy="220" r="129" fill="none" stroke="var(--gold)" stroke-opacity=".46" stroke-dasharray="1 8" stroke-width="10"/>
+        <circle class="signature-watch-ring" cx="320" cy="220" r="117" fill="none" stroke="url(#ring-metal)" stroke-width="5" pathLength="1" stroke-dasharray="1" stroke-dashoffset=".15" transform="rotate(-90 320 220)" stroke-linecap="round"/>
+        <text x="320" y="208" text-anchor="middle" fill="var(--cream)" font-family="var(--display)" font-size="57" font-weight="700">{event.stages.map(s=>s.minutes).join(' / ')}</text>
+        <text x="320" y="245" text-anchor="middle" fill="var(--gold)" font-size="15" letter-spacing="3">MINUTES</text>
+        <path d="M294 278 H346" stroke="var(--gold)" stroke-opacity=".75"/>
+      </g>
+    </svg>
+    <figcaption class="signature-label">Your pitch. Their questions. Your turn.</figcaption>
+  </> : kind==='brandathon' ? <>
+    <img src="/assets/bowl.webp" alt="Glass fish bowl filled with thermocol balls" width="720" height="720"/>
+    <figcaption class="signature-label">One surprise brief. One hour.</figcaption>
+  </> : <>
+    <img src="/assets/stage.webp" alt="An empty chair on stage under a golden spotlight" width="1440" height="810"/>
+    <div class="stage-spotlight" aria-hidden="true"></div>
+    <div class="curtain curtain-left" aria-hidden="true"></div><div class="curtain curtain-right" aria-hidden="true"></div>
+    <figcaption class="signature-label">{event.founderName??event.founderPlaceholder}</figcaption>
+  </>}
+</figure>
