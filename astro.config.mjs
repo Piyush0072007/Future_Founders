@@ -3,8 +3,16 @@ import react from '@astrojs/react';
 
 export default defineConfig({
   integrations: [react()],
-  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover'
+  },
   output: 'static',
   compressHTML: true,
-  build: { inlineStylesheets: 'auto' },
+  build: {
+    inlineStylesheets: 'auto'
+  },
+  devToolbar: {
+    enabled: false
+  }
 });
