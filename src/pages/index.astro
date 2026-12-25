@@ -7,7 +7,7 @@ import Register from '../sections/Register.astro'
 ---
 <Shell i={0}><Hero/><Experiences/><PrizeBoard/>
 <section class="wrap section"><h2>Why <em>come?</em></h2><div class="reasons"><p>Practise presenting an idea and face questions from a panel.</p><p>Ask experts and a founder the questions you’ve been saving.</p><p>Compete for cash prizes, an award and internship opportunities.</p></div></section><Register/></Shell>
-<script is:inline>
+<script>
 const old={pitchtank:'pitchtank',brandathon:'brandathon',founder:'meet-da-founder',canvas:'founders-canvas',guide:'register#guide',faq:'register#faq',register:'register'};
-if(Object.hasOwn(old,location.hash.slice(1)))location.replace('/'+old[location.hash.slice(1)])
+if(Object.hasOwn(old,location.hash.slice(1)))location.replace(import.meta.env.BASE_URL.replace(/\/+$/, '')+'/'+old[location.hash.slice(1)])
 </script>

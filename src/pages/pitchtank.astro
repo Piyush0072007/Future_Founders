@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../config/paths';
 import Shell from '../layouts/Shell.astro'
 import Pitch from '../sections/PitchTank.astro'
 import Room from '../components/Room.astro'
@@ -6,5 +7,5 @@ import Questions from '../components/Questions.astro'
 import {event,inr} from '../config/event'
 ---
 <Shell i={1}><div slot="lead" class="gold stakes">{inr(event.prizes.winner)} winner · {inr(event.prizes.runnerUp)} runner-up</div><Pitch/><Room/>
-<div class="wrap"><a class="button outline" href="/founders-canvas#rehearsal">Practise with your canvas</a><div class="reasons">{event.unlocks.map(([name,text])=><p><b>{name}</b><br/>{text}</p>)}</div><a class="button primary" href="/meet-da-founder">Explore winner opportunities</a></div>
+<div class="wrap"><a class="button outline" href={withBase("/founders-canvas#rehearsal")}>Practise with your canvas</a><div class="reasons">{event.unlocks.map(([name,text])=><p><b>{name}</b><br/>{text}</p>)}</div><a class="button primary" href={withBase("/meet-da-founder")}>Explore winner opportunities</a></div>
 <Questions items={[['Who can pitch?','Participants can pitch individually or as a team.'],['How long is my pitch?','Five minutes, followed by three minutes of panel questions.'],['Can I use AI?','Yes, along with audio and visuals.'],['When can I ask questions?','During the two-minute Expert Turntables.']]}/></Shell>

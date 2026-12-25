@@ -1,3 +1,4 @@
+import { site, base } from './deployment.mjs';
 export const event = {
   name: 'FUTURE FOUNDERS',
   subtitle: 'Entrepreneurship Summit',
@@ -29,7 +30,7 @@ export const event = {
   keynoteTime: '3:30 PM',
   founderName: null as string | null,
   founderPlaceholder: 'Shark Tank India entrepreneur, to be revealed',
-  canonical: 'https://futurefounders.funology.club',
+  canonical: site + base.replace(/\/+$/, ''),
   analyticsEnabled: false,
   prizes: { winner: 10000, runnerUp: 5000, brand: 'Best Brand Award' },
   stages: [

@@ -1,10 +1,11 @@
 ---
+import { withBase } from '../config/paths';
 import Logo from '../components/Logo.astro';
 import {event,pages} from '../config/event';
 ---
 <footer class="footer dark">
   <div class="wrap">
-    <div class="footer-top"><div><Logo class="footer-logo"/><p>{event.tagline}</p></div><div class="footer-links">{pages.map(([slug,name])=><a href={"/"+slug}>{name}</a>)}<a href="/register#faq">FAQ</a></div><div class="footer-contact"><a href={event.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp: {event.phone}</a><button class="button light-outline" data-share type="button">Share this event</button><button class="button light-outline" data-copy>Copy link</button><a href="#top">Back to top ↑</a><span id="share-status" role="status"></span></div></div>
+    <div class="footer-top"><div><Logo class="footer-logo"/><p>{event.tagline}</p></div><div class="footer-links">{pages.map(([slug,name])=><a href={withBase(slug)}>{name}</a>)}<a href={withBase("/register#faq")}>FAQ</a></div><div class="footer-contact"><a href={event.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp: {event.phone}</a><button class="button light-outline" data-share type="button">Share this event</button><button class="button light-outline" data-copy>Copy link</button><a href="#top">Back to top ↑</a><span id="share-status" role="status"></span></div></div>
     <div class="partners"><div><span>An initiative by</span><div class="logo-plate"><Logo kind="funology"/></div></div><div><span>Host venue</span><div class="logo-plate"><Logo kind="cpu"/></div></div><div><span>Part of</span><div class="logo-plate"><Logo kind="conclave"/></div></div></div>
     <div class="footer-bottom"><span>{event.organizer} · {event.conclave}</span><span>{event.dateLabel}</span></div>
   </div>

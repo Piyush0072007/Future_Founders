@@ -1,11 +1,12 @@
 ---
+import { withBase } from '../config/paths';
 import {event} from '../config/event';
 ---
 <section id="founder" class="section dark founder-section">
   <div class="wrap">
     <div class="section-heading reveal"><div class="eyebrow"><span class="small-line"></span> 03 · Keynote + Q&A</div><h2>Behind the <em>brand.</em></h2><p>An exclusive keynote by an entrepreneur featured on Shark Tank India, then a live interactive Q&A. Founder to Founder is a creative, orientation-style session with the founder.</p></div>
     <div class="founder-stage" data-founder-stage>
-      <picture><source media="(max-width: 600px)" srcset="/assets/stage-600.webp"/><img src="/assets/stage.webp" alt="An empty chair on a stage lit by a warm spotlight, awaiting the founder announcement" width="1440" height="810" loading="lazy"/></picture>
+      <picture><source media="(max-width: 600px)" srcset={withBase("/assets/stage-600.webp")}/><img src={withBase("/assets/stage.webp")} alt="An empty chair on a stage lit by a warm spotlight, awaiting the founder announcement" width="1440" height="810" loading="lazy"/></picture>
       <div class="curtain curtain-left"></div><div class="curtain curtain-right"></div>
       <div class="stage-label"><span class="eyebrow">The guest</span><h3>{event.founderName??event.founderPlaceholder}</h3>{event.keynoteTimeConfirmed&&<p>{event.keynoteTime}</p>}</div>
     </div>

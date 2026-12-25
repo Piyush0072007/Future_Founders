@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../config/paths';
 import {event} from '../config/event';
 ---
 <section id="brandathon" class="section wrap">
@@ -6,7 +7,7 @@ import {event} from '../config/event';
   <div class="brand-layout">
     <div class="bowl-panel">
       <div class="bowl-caption"><span>THE FISH BOWL</span><span>01–10 / Examples</span></div>
-      <button id="fishbowl" class="fishbowl" type="button" aria-label="Draw a random example creative brief"><img loading="lazy" src="/assets/bowl.webp" alt="Glass fish bowl filled with thermocol balls" width="720" height="720"/><span class="draw-ball" aria-hidden="true"></span><span class="bowl-cta">Draw a brief <span aria-hidden="true">＋</span></span></button>
+      <button id="fishbowl" class="fishbowl" type="button" aria-label="Draw a random example creative brief"><img loading="lazy" src={withBase("/assets/bowl.webp")} alt="Glass fish bowl filled with thermocol balls" width="720" height="720"/><span class="draw-ball" aria-hidden="true"></span><span class="bowl-cta">Draw a brief <span aria-hidden="true">＋</span></span></button>
       <div class="brief-box" aria-live="polite"><span class="eyebrow">Example creative brief</span><strong id="brief-text">“{event.briefs[0]}”</strong><p>Examples only. The real briefs are a surprise on the day.</p></div>
     </div>
     <div class="brand-flow">

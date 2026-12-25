@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../config/paths';
 const Heading=Astro.props.standalone?'h1':'h2';
 import {event} from '../config/event';
 import Countdown from '../components/Countdown.astro';
@@ -13,7 +14,7 @@ import Countdown from '../components/Countdown.astro';
       <div class="action-row"><button class="button light-outline" data-share>Share this event</button><button class="button light-outline" data-copy>Copy link</button></div><Countdown target={event.deadline} label={'Registrations close '+event.deadlineLabel} compact/>
     </div>
     <div class="qr-panel">
-      <div class="eyebrow">Scan or tap to register</div><a href={event.registration} target="_blank" rel="noopener noreferrer" aria-label="Open Future Founders registration form"><img id="register-qr" src="/assets/register-qr.png" alt="QR code for the Future Founders Google registration form" width="272" height="272" /></a><a class="form-text" href={event.registration}>{event.registration}</a><span>{event.dateShort} · FREE</span>
+      <div class="eyebrow">Scan or tap to register</div><a href={event.registration} target="_blank" rel="noopener noreferrer" aria-label="Open Future Founders registration form"><img id="register-qr" src={withBase("/assets/register-qr.png")} alt="QR code for the Future Founders Google registration form" width="272" height="272" /></a><a class="form-text" href={event.registration}>{event.registration}</a><span>{event.dateShort} · FREE</span>
     </div>
   </div>
 </section>
