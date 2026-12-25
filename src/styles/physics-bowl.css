@@ -1,0 +1,21 @@
+/* Brandathon only. No layout change: the original button reserves the exact
+   aspect ratio, owns interaction and stays above the decorative canvas. */
+.bowl-stack{position:relative;isolation:isolate}
+.physics-bowl-host{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;opacity:0;background:radial-gradient(ellipse at 50% 33%,#fff6e7 5%,var(--peach) 50%,#eecda7 100%);transition:opacity .28s var(--ease)}
+.physics-bowl-host canvas{display:block;width:100%;height:100%;pointer-events:none}
+.bowl-stack .fishbowl{position:relative;z-index:2}
+.bowl-stack[data-physics-ready] .physics-bowl-host{opacity:1}
+.bowl-stack[data-physics-ready] .fishbowl:not(.drawing),
+.bowl-stack[data-physics-ready] .fishbowl[data-physics-draw]{background:transparent}
+.bowl-stack[data-physics-ready] .fishbowl:not(.drawing) .bowl-art,
+.bowl-stack[data-physics-ready] .fishbowl[data-physics-draw] .bowl-art{opacity:0}
+.bowl-stack[data-physics-ready] .fishbowl[data-physics-draw] .draw-ball{display:none}
+.bowl-stack[data-physics-ready] .fishbowl:focus-visible{outline-offset:-4px}
+@keyframes ff-physics-brief-fade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  /* Hiding the SSR child also prevents client:visible hydration in this mode. */
+  .physics-bowl-host{display:none!important}
+  .bowl-stack[data-physics-ready] .fishbowl{background:var(--peach)}
+  .bowl-stack[data-physics-ready] .fishbowl .bowl-art{opacity:1}
+  .fishbowl[data-drawn] .brief-slip{animation:ff-physics-brief-fade .12s linear both}
+}

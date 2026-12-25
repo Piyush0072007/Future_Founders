@@ -1,5 +1,7 @@
 ---
 import {event} from '../config/event';
+import PhysicsBowl from '../components/physics/PhysicsBowl';
+import '../styles/physics-bowl.css';
 ---
 <section id="brandathon" class="section wrap">
   <div class="section-heading reveal"><div class="eyebrow"><span class="small-line"></span> Round 2</div><h2>Draw. Build. <em>Present.</em></h2><p>A surprise brief, a new team and one hour to turn it into a brand.</p></div>
@@ -7,6 +9,8 @@ import {event} from '../config/event';
     <div class="bowl-panel">
       <div class="bowl-caption"><span>THE FISH BOWL</span><span>01–10 / Examples</span></div>
       <p class="bowl-instructions" id="bowl-instructions">Try a practice challenge. <span class="bowl-mouse-hint">Move your cursor over the bowl to explore, then </span><span class="bowl-touch-hint">Tap the bowl to </span><span class="bowl-mouse-hint">click to </span>draw a surprise brief.</p>
+      <div class="bowl-stack" data-bowl-stack>
+      <PhysicsBowl client:visible={{rootMargin: "0px"}} />
       <button id="fishbowl" class="fishbowl" type="button" aria-label="Draw a random example creative brief" aria-describedby="bowl-instructions">
         <span class="bowl-art"><img loading="lazy" src="/assets/bowl.webp" alt="Glass fish bowl filled with thermocol balls" width="720" height="720"/><span class="bowl-light" aria-hidden="true"></span></span>
         <span class="bowl-pick" aria-hidden="true"></span>
@@ -14,6 +18,7 @@ import {event} from '../config/event';
         <span class="brief-slip" aria-hidden="true"><span class="brief-slip-label">✦ &nbsp; EXAMPLE BRIEF</span><strong id="brief-slip-text"></strong></span>
         <span class="bowl-cta"><span id="bowl-action">Draw a brief</span><span aria-hidden="true">＋</span></span>
       </button>
+      </div>
       <div class="brief-box" aria-live="polite"><span class="eyebrow">Example creative brief</span><strong id="brief-text">“{event.briefs[0]}”</strong><p id="brief-instructions">Here's a sample to get you thinking. Draw another to practise. The real briefs are a surprise on the day.</p><p class="brief-task">Imagine who would buy it, give it a name and pitch your brand in three minutes.</p></div>
     </div>
     <div class="brand-flow">

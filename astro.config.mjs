@@ -1,2 +1,10 @@
 import { defineConfig } from 'astro/config';
-export default defineConfig({prefetch:{prefetchAll:true,defaultStrategy:'hover'},output:'static',compressHTML:true,build:{inlineStylesheets:'auto'}});
+import react from '@astrojs/react';
+
+export default defineConfig({
+  integrations: [react()],
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+  output: 'static',
+  compressHTML: true,
+  build: { inlineStylesheets: 'auto' },
+});

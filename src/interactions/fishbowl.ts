@@ -1,5 +1,6 @@
 import {event} from '../config/event';
 import {createBriefDraw} from './briefs';
+import {requestPhysicsShake} from './bowl-bridge';
 
 export const BOWL_DRAW_MS = 1650;
 export function initFishbowl(){
@@ -59,6 +60,7 @@ export function initFishbowl(){
       bowl.dataset.drawn = '';
       action.textContent = 'Draw another brief';
       bowl.classList.remove('drawing');
+      delete bowl.dataset.physicsDraw;
       bowl.removeAttribute('aria-busy');
       // Re-trigger the short text reveal even if the same animation ran before.
       if(!motion.matches && typeof brief.animate==='function'){
@@ -70,6 +72,9 @@ export function initFishbowl(){
     if(raf){cancelAnimationFrame(raf);raf=0;applyPointer();}
     bowl.classList.add('drawing');
     bowl.setAttribute('aria-busy','true');
+    // A listener acknowledges only when a visible physics scene is ready.
+    // A missing, loading, or failed scene leaves the original CSS draw intact.
+    if(requestPhysicsShake(bowl)) bowl.dataset.physicsDraw = '';
     action.textContent = 'Drawing your brief…';
     finishDraw=update;
     timer = window.setTimeout(update,BOWL_DRAW_MS);
