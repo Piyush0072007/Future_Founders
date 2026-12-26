@@ -63,6 +63,27 @@ function GroundShadow() {
 function BowlWorld({quality, sequence}: Pick<SceneProps, 'quality' | 'sequence'>) {
   const bowl = useRef<RapierRigidBody>(null);
   const balls = useRef<(RapierRigidBody | null)[]>([]);
+  const ballMeshes = useRef<(THREE.Mesh | null)[]>([]);
+  const shell = useRef<THREE.Group>(null);
+  const upper = useRef<THREE.Group>(null);
+  const lower = useRef<THREE.Group>(null);
+  const {camera, gl} = useThree();
+  const reveal = useRef({started: 0, selected: -1, showing: false, from: new THREE.Vector3()});
+  const screenRight = useMemo(()=>new THREE.Vector3(),[]);
+  const direction = useMemo(()=>new THREE.Vector3(),[]);
+  const vertical = useMemo(()=>new THREE.Vector3(0,1,0),[]);
+  const shellTarget = useMemo(()=>new THREE.Vector3(0,2.65,0),[]);
+  const smooth = (t:number) => {const x=THREE.MathUtils.clamp(t,0,1);return x*x*(3-2*x);};
+  // Keep all the original rigid bodies; only the chosen body's visible mesh
+  // is exchanged for an articulated, two-piece thermocol sphere.
+  const resetShell = () => {
+    const previous=reveal.current;
+    if(previous.selected>=0 && ballMeshes.current[previous.selected]) ballMeshes.current[previous.selected]!.visible=true;
+    if(shell.current)shell.current.visible=false;
+    previous.selected=-1;previous.showing=false;previous.started=0;
+    delete gl.domElement.dataset.bowlPhase;
+    delete gl.domElement.dataset.shellGap;
+  };
   const positions = useMemo(() => startingBallPositions(quality.ballCount), [quality.ballCount]);
   const geometry = useMemo(() => new THREE.SphereGeometry(BALL_RADIUS, quality.sphereSegments, Math.max(12, quality.sphereSegments - 8)), [quality.sphereSegments]);
   const wallGeometry = useMemo(() => new THREE.LatheGeometry(BOWL_PROFILE.map(([r,y]) => new THREE.Vector2(r, y)), quality.glassSegments), [quality.glassSegments]);
@@ -85,6 +106,9 @@ function BowlWorld({quality, sequence}: Pick<SceneProps, 'quality' | 'sequence'>
     if (sequence === lastSequence.current) return;
     lastSequence.current = sequence;
     if (!sequence) return;
+    resetShell();
+    reveal.current.started = performance.now();
+    gl.domElement.dataset.bowlPhase = 'mixing';
     shake.current = {elapsed: 0, popped: false};
     balls.current.forEach((body, i) => {
       if (!body) return;
@@ -107,6 +131,7 @@ function BowlWorld({quality, sequence}: Pick<SceneProps, 'quality' | 'sequence'>
           if (body && (!highest || body.translation().y > highest.translation().y)) highest = body;
         }
         if (highest) {
+          reveal.current.selected=balls.current.indexOf(highest);
           const p = highest.translation();
           // The winning ball is a visual choice only. An upward impulse
           // carries it above the rim, then gravity and contacts take over.
@@ -126,6 +151,47 @@ function BowlWorld({quality, sequence}: Pick<SceneProps, 'quality' | 'sequence'>
         body.setAngvel({x: 0, y: 0, z: 0}, true);
       }
     }
+  });
+
+  useFrame(() => {
+    const draw=reveal.current;
+    if(!draw.started||!shell.current||!upper.current||!lower.current)return;
+    const elapsed=performance.now()-draw.started;
+    if(elapsed>=2350){resetShell();return;}
+    if(elapsed<570)return;
+    // If rendering is slow, the reveal must still happen independently of
+    // the number of Rapier steps. Select a real body if the pop step has not run.
+    if(draw.selected<0){
+      let highest=-Infinity;
+      balls.current.forEach((body,i)=>{if(body&&body.translation().y>highest){highest=body.translation().y;draw.selected=i;}});
+      shake.current.popped=true;
+    }
+    const body=balls.current[draw.selected],mesh=ballMeshes.current[draw.selected];
+    if(!body||!mesh)return;
+    if(!draw.showing){
+      const p=body.translation();draw.from.set(p.x,p.y,p.z);
+      draw.showing=true;mesh.visible=false;
+      shell.current.visible=true;
+      // Match the actual drawn ball's colour, including its two cut faces.
+      upper.current.children[0].traverse(o=>{if(o instanceof THREE.Mesh)o.material=draw.selected%3===0?orange:ivory;});
+      lower.current.children[0].traverse(o=>{if(o instanceof THREE.Mesh)o.material=draw.selected%3===0?orange:ivory;});
+    }
+    // Centre the opening on screen, using screen-horizontal as the cut axis.
+    camera.getWorldDirection(direction);
+    screenRight.crossVectors(direction,vertical).normalize();
+    shell.current.quaternion.setFromUnitVectors(vertical,screenRight);
+    const rise=smooth((elapsed-570)/350);
+    shell.current.position.copy(draw.from).lerp(shellTarget,rise);
+    const split=smooth((elapsed-940)/520);
+    const retreat=smooth((elapsed-1900)/450);
+    const size=(1+rise*.40)*(1-retreat*.94);
+    shell.current.scale.setScalar(size);
+    const gap=split*.72;
+    upper.current.position.set(0,gap,0);lower.current.position.set(0,-gap,0);
+    upper.current.rotation.z=-split*.63;lower.current.rotation.z=split*.63;
+    upper.current.rotation.x=split*.26;lower.current.rotation.x=-split*.26;
+    gl.domElement.dataset.bowlPhase=split>.98?'open':split>0?'opening':'rising';
+    gl.domElement.dataset.shellGap=gap.toFixed(3);
   });
 
   return <>
@@ -150,8 +216,28 @@ function BowlWorld({quality, sequence}: Pick<SceneProps, 'quality' | 'sequence'>
     {positions.map((position, i) => <RigidBody key={i} ref={body => {balls.current[i] = body;}}
       position={position} colliders={false} linearDamping={.32} angularDamping={.42} canSleep>
       <BallCollider args={[BALL_RADIUS]} restitution={.46} friction={.5} />
-      <mesh geometry={geometry} material={i % 3 === 0 ? orange : ivory} />
+      <mesh ref={mesh=>{ballMeshes.current[i]=mesh;}} geometry={geometry} material={i % 3 === 0 ? orange : ivory} />
     </RigidBody>)}
+    <group ref={shell} visible={false}>
+      <group ref={upper}>
+        <mesh material={ivory}>
+          <sphereGeometry args={[BALL_RADIUS,quality.sphereSegments,16,0,Math.PI*2,0,Math.PI/2]}/>
+        </mesh>
+        <mesh rotation={[Math.PI/2,0,0]}>
+          <circleGeometry args={[BALL_RADIUS,quality.sphereSegments]}/>
+          <meshStandardMaterial color="#f3dfbc" roughness={.96} side={THREE.DoubleSide}/>
+        </mesh>
+      </group>
+      <group ref={lower}>
+        <mesh material={ivory}>
+          <sphereGeometry args={[BALL_RADIUS,quality.sphereSegments,16,0,Math.PI*2,Math.PI/2,Math.PI/2]}/>
+        </mesh>
+        <mesh rotation={[-Math.PI/2,0,0]}>
+          <circleGeometry args={[BALL_RADIUS,quality.sphereSegments]}/>
+          <meshStandardMaterial color="#f3dfbc" roughness={.96} side={THREE.DoubleSide}/>
+        </mesh>
+      </group>
+    </group>
   </>;
 }
 

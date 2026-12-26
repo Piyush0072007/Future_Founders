@@ -19,3 +19,15 @@
   .bowl-stack[data-physics-ready] .fishbowl .bowl-art{opacity:1}
   .fishbowl[data-drawn] .brief-slip{animation:ff-physics-brief-fade .12s linear both}
 }
+
+/* The 3D ball splits first. The paper unfolds only after the two shells
+   visibly separate; the existing CSS scene still handles unavailable WebGL. */
+@media(prefers-reduced-motion:no-preference){
+  .bowl-stack[data-physics-ready] .fishbowl[data-physics-draw].drawing .brief-slip {
+    animation:ff-physics-paper-open var(--bowl-draw-duration,2350ms) ease-out both;
+  }
+}
+@keyframes ff-physics-paper-open {
+  0%,64% { opacity:0;transform:translate(-50%,-50%) scale(.12) rotate(-5deg); }
+  79%,100% { opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-3deg); }
+}

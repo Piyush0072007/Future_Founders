@@ -85,8 +85,14 @@ try{
         const draw=t.draw(method);
         if(n===0){
           await page.waitForFunction(()=>document.querySelector('#fishbowl')?.hasAttribute('data-physics-draw'));
-          await page.waitForTimeout(600);
+          await page.waitForFunction(()=>{
+            const canvas=document.querySelector('[data-bowl-stack] canvas');
+            return Number(canvas?.dataset.shellGap)>=.20;
+          },undefined,{timeout:5000});
+          const opened=await page.locator('[data-bowl-stack] canvas').evaluate(canvas=>({phase:canvas.dataset.bowlPhase,gap:Number(canvas.dataset.shellGap),paper:Number(getComputedStyle(document.querySelector('.brief-slip')).opacity)}));
+          assert(['opening','open'].includes(opened.phase)&&opened.gap>=.20);
           await capture(page,'desktop-draw');
+          console.log('3D shell opening evidence:',JSON.stringify(opened));
         }
         choices.add(await draw);
       }

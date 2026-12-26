@@ -2,7 +2,7 @@ import {event} from '../config/event';
 import {createBriefDraw} from './briefs';
 import {requestPhysicsShake} from './bowl-bridge';
 
-export const BOWL_DRAW_MS = 1650;
+export const BOWL_DRAW_MS = 2350;
 export function initFishbowl(){
   const bowl = document.querySelector<HTMLButtonElement>('#fishbowl');
   const brief = document.querySelector<HTMLElement>('#brief-text');
