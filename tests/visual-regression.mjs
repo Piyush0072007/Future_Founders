@@ -87,7 +87,11 @@ try{
         failed.push(response.status()+' '+url.pathname);
     });
     try{
-      assert.equal((await fetch(origin+'/assets/arrow.png')).status,404,'root asset must not be served');
+      assert.equal(
+  (await fetch(origin + '/assets/arrow.png')).status,
+  pagePath('/') === '/' ? 200 : 404,
+  'Asset must respect the configured deployment base'
+);
       for(const route of routes){
         await open(p,route);
         await p.evaluate(async()=>{
