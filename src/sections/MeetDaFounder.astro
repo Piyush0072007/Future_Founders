@@ -1,13 +1,16 @@
 ---
 import { withBase } from '../config/paths';
 import {event} from '../config/event';
+import '../styles/founder-stage-fit.css';
 ---
 <section id="founder" class="section dark founder-section">
   <div class="wrap">
     <div class="section-heading reveal"><div class="eyebrow"><span class="small-line"></span> 03 · Keynote + Q&A</div><h2>Behind the <em>brand.</em></h2><p>An exclusive keynote by an entrepreneur featured on Shark Tank India, then a live interactive Q&A. Founder to Founder is a creative, orientation-style session with the founder.</p></div>
     <div class="founder-stage" data-founder-stage>
+      <div class="stage-visual">
       <picture><source media="(max-width: 600px)" srcset={withBase("/assets/stage-600.webp")}/><img src={withBase("/assets/stage.webp")} alt="An empty chair on a stage lit by a warm spotlight, awaiting the founder announcement" width="1440" height="810" loading="lazy"/></picture>
       <div class="stage-spotlight" aria-hidden="true"></div><div class="curtain curtain-left" aria-hidden="true"></div><div class="curtain curtain-right" aria-hidden="true"></div>
+      </div>
       <div class="stage-label"><span class="eyebrow">The guest</span><h3>{event.founderName??event.founderPlaceholder}</h3>{event.keynoteTimeConfirmed&&<p>{event.keynoteTime}</p>}</div>
     </div>
     <div class="stage-replay-row"><button type="button" class="button light-outline stage-replay" id="replay-stage" hidden>Replay stage reveal <span aria-hidden="true">↻</span></button></div>

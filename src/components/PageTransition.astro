@@ -1,0 +1,131 @@
+---
+import { withBase } from '../config/paths';
+import { pages } from '../config/event';
+const pagePaths = pages.map(([slug]) => withBase(slug));
+---
+<div id="ff-page-wipe" hidden aria-hidden="true">
+  <img src={withBase('/assets/arrow.png')} width="151" height="132" alt="" draggable="false" decoding="async"/>
+</div>
+<script is:inline define:vars={{pagePaths}}>
+  // Normal document navigation, not a router. The authored overlay never
+  // depends on cross-document view-transition support or directory redirects.
+  (() => {
+    const root = document.documentElement;
+    const overlay = document.getElementById('ff-page-wipe');
+    const arrow = overlay.querySelector('img');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const storageKey = 'ff-page-transition-v1';
+    const pathKey = path => path.replace(/\/+$/, '') || '/';
+    const routeSet = new Set(pagePaths.map(pathKey));
+    const urlKey = url => pathKey(url.pathname) + url.search + url.hash;
+    const wallTime = () => performance.timeOrigin + performance.now();
+    let departure = null;
+    let navigationTimer = 0, cleanupTimer = 0;
+
+    function clear() {
+      clearTimeout(navigationTimer);
+      clearTimeout(cleanupTimer);
+      departure = null;
+      overlay.hidden = true;
+      delete overlay.dataset.phase;
+      delete root.dataset.transitioning;
+    }
+
+    function show(phase) {
+      overlay.hidden = false;
+      overlay.dataset.phase = phase;
+      root.dataset.transitioning = 'true';
+    }
+
+    // Consume the marker once, before the rest of the page is rendered.
+    // A mismatched/stale marker can never cover a direct visit or refresh.
+    try {
+      const marker = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
+      sessionStorage.removeItem(storageKey);
+      if (!motion.matches && marker && marker.target === urlKey(new URL(location.href))
+          && wallTime() >= marker.at && wallTime() - marker.at < 15000) {
+        show('arriving');
+        // Never leave the page obscured if animation events are interrupted.
+        cleanupTimer = setTimeout(clear, 900);
+      }
+    } catch {}
+
+    function navigate() {
+      if (!departure || departure.navigated) return;
+      departure.navigated = true;
+      clearTimeout(navigationTimer);
+      // The full navy cover remains in place until the new document takes over.
+      try {
+        if (!motion.matches) sessionStorage.setItem(storageKey, JSON.stringify({
+          target: urlKey(departure.url), at: wallTime()
+        }));
+      } catch {}
+      location.assign(departure.url.href);
+      // Cancelled/failed navigation or a browser prompt must not trap the user.
+      cleanupTimer = setTimeout(clear, 3500);
+    }
+
+    overlay.addEventListener('animationend', event => {
+      if (event.target === arrow && event.animationName === 'ff-navigation-flight'
+          && overlay.dataset.phase === 'departing') navigate();
+      if (event.target === overlay && overlay.dataset.phase === 'arriving'
+          && event.animationName === 'ff-navigation-arrive') clear();
+    });
+
+    document.addEventListener('click', event => {
+      if (event.defaultPrevented || motion.matches || document.hidden
+          || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!link || link.hasAttribute('download') || link.hasAttribute('data-no-transition')
+          || (link.target && link.target.toLowerCase() !== '_self')) return;
+      const url = new URL(link.href, location.href);
+      if (url.origin !== location.origin || !routeSet.has(pathKey(url.pathname))
+          || pathKey(url.pathname) === pathKey(location.pathname)) return;
+      event.preventDefault();
+      if (departure) return;
+      departure = {url, navigated: false};
+      show('departing');
+      // The flight's end event is preferred. Timers are a bounded fallback
+      // for throttled/background rendering and browsers without animations.
+      navigationTimer = setTimeout(navigate, 800);
+    });
+
+    motion.addEventListener?.('change', () => {
+      if (!motion.matches) return;
+      if (departure) navigate(); else clear();
+    });
+    addEventListener('pageshow', event => { if (event.persisted) clear(); });
+  })();
+</script>
+<style is:global>
+  /* Only one document is painted at a time. No stale root snapshots. */
+  @view-transition { navigation: none; }
+  #ff-page-wipe {
+    position: fixed; inset: 0; z-index: 2147483000; display: grid;
+    place-items: center; overflow: hidden; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 60%, #164475 0%, var(--dark) 55%, var(--darker) 100%);
+    opacity: 1;
+  }
+  #ff-page-wipe[hidden] { display: none !important; }
+  #ff-page-wipe img {
+    display: block; width: clamp(94px, 30vmin, 220px); height: auto;
+    max-width: none; object-fit: contain;
+    filter: drop-shadow(0 8px 24px #f9b50035);
+  }
+  #ff-page-wipe[data-phase="departing"] { animation: ff-navigation-cover 120ms ease-out both; }
+  #ff-page-wipe[data-phase="departing"] img { animation: ff-navigation-flight 620ms cubic-bezier(.28,.62,.32,1) both; }
+  #ff-page-wipe[data-phase="arriving"] { animation: ff-navigation-arrive 260ms ease-out both; }
+  #ff-page-wipe[data-phase="arriving"] img { visibility: hidden; }
+  @keyframes ff-navigation-cover { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes ff-navigation-flight {
+    0% { transform: translate3d(-55vw,45vh,0) scale(.75); }
+    52% { transform: translate3d(0,0,0) scale(1.06); }
+    100% { transform: translate3d(55vw,-52vh,0) scale(.85); }
+  }
+  @keyframes ff-navigation-arrive { from { opacity: 1; } to { opacity: 0; } }
+  @media(prefers-reduced-motion:reduce) {
+    #ff-page-wipe { display: none !important; animation: none !important; }
+    #ff-page-wipe img { animation: none !important; }
+  }
+  @media print { #ff-page-wipe { display: none !important; } }
+</style>

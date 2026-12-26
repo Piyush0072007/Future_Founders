@@ -1,5 +1,6 @@
 ---
 import { withBase } from '../config/paths';
+import PageTransition from '../components/PageTransition.astro';
 import {event,pages,metaTitle,metaDescription} from '../config/event';
 import '../styles/tokens.css';
 import '../styles/global.css';
@@ -28,17 +29,10 @@ schema.subEvent=pages.slice(1,4).map(([slug,name,line],j)=>({'@type':'Event',nam
 <meta property="og:type" content="website"/><meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={url}/><meta property="og:image" content={image}/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/>
 <meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content={title}/><meta name="twitter:description" content={description}/><meta name="twitter:image" content={image}/>
 {!notFound&&<script is:inline type="application/ld+json" set:html={JSON.stringify(schema)}/>}
-<script is:inline>
-window.addEventListener('pagereveal', function (e) {
-  if (!e.viewTransition) return;
-  const root = document.documentElement;
-  root.dataset.transitioning = 'true';
-  const clear = () => { delete root.dataset.transitioning; };
-  e.viewTransition.finished.then(clear, clear);
-}, { once: true });
-</script>
+
 </head>
 <body id="top">
+<PageTransition/>
 <slot/>
 </body>
 </html>

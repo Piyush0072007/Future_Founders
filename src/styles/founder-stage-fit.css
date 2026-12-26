@@ -1,0 +1,62 @@
+/* Preserve the FULL original 16:9 stage artwork. The image and the label
+   share the viewport budget; neither the chair nor the curtains are cropped. */
+html:has(.founder-stage) { scroll-padding-top: var(--founder-page-sticky, 148px); }
+.founder-section .founder-stage {
+  --founder-sticky: 148px;
+  --founder-available: calc(100vh - var(--founder-sticky) - 16px);
+  --founder-available: calc(100svh - var(--founder-sticky) - 16px);
+  --stage-cap: max(120px, var(--founder-available));
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: min(100%, max(360px, calc((var(--stage-cap) - 72px) * 1.77778)));
+  min-height: 0;
+  max-height: var(--stage-cap);
+  aspect-ratio: auto;
+  margin-inline: auto;
+  scroll-margin-block: 8px;
+  background: #04142e;
+}
+.founder-section .founder-stage::after { display: none; }
+.founder-stage .stage-visual {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: 0 1 auto;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+  width: 100%;
+  background: radial-gradient(ellipse at 50% 75%, #142947, #04142e 70%);
+}
+.founder-stage .stage-visual picture,
+.founder-stage .stage-visual img {
+  display: block;
+  object-fit: contain;
+  object-position: center;
+}
+.founder-section .founder-stage .stage-label {
+  position: relative;
+  inset: auto;
+  flex: 0 0 auto;
+  padding: clamp(10px, 1.5vw, 20px) clamp(14px, 2.4vw, 32px);
+  background: #04142e;
+}
+.founder-section .stage-label .eyebrow { margin-bottom: 4px; }
+.founder-section .stage-label h3 {
+  max-width: none;
+  font-size: clamp(17px, 2.25vw, 34px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  html:has(.founder-stage) { scroll-padding-top: var(--founder-page-sticky, 130px); }
+  .founder-section .founder-stage { --founder-sticky: 130px; border-radius: 16px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .founder-section .founder-stage .stage-label { padding: 7px 12px 9px; }
+  .founder-section .stage-label .eyebrow { font-size: 10px; margin-bottom: 2px; }
+  .founder-section .stage-label h3 { font-size: 16px; line-height: 1.15; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .founder-stage .stage-label { opacity: 1 !important; }
+}

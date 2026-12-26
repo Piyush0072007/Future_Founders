@@ -95,6 +95,24 @@ export function initFounderReveal(ready:Promise<void>){
   const stageElement=document.querySelector<HTMLElement>('[data-founder-stage]');
   if(!stageElement)return;
   const stage=stageElement;
+  // Reserve the actual stacked sticky headers, not a desktop-only pixel guess.
+  // Sizing runs even in reduced motion and before the reveal is initialized.
+  const chrome=Array.from(document.querySelectorAll<HTMLElement>('.nav,.bar'));
+  function fitStage(){
+    const sticky=Math.ceil(chrome.reduce((height,node)=>height+node.getBoundingClientRect().height,0));
+    const viewport=window.visualViewport;
+    const height=viewport&&Math.abs(viewport.scale-1)<.01?viewport.height:innerHeight;
+    stage.style.setProperty('--founder-sticky',sticky+'px');
+    document.documentElement.style.setProperty('--founder-page-sticky',sticky+'px');
+    stage.style.setProperty('--founder-available',Math.max(0,Math.floor(height-sticky-16))+'px');
+  }
+  fitStage();
+  addEventListener('resize',fitStage,{passive:true});
+  window.visualViewport?.addEventListener('resize',fitStage,{passive:true});
+  if('ResizeObserver' in window){
+    const sizing=new ResizeObserver(fitStage);
+    chrome.forEach(node=>sizing.observe(node));
+  }
   const replay=document.querySelector<HTMLButtonElement>('#replay-stage');
   const media=matchMedia('(prefers-reduced-motion: reduce)');
   let active=false, started=false, finished=false, elapsed=0, last=0, raf=0;

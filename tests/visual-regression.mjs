@@ -35,20 +35,30 @@ async function context(viewport,reducedMotion='no-preference'){
       constructor(...args){super(...(args.length?args:[OriginalDate.now()+offset]))}
       static now(){return OriginalDate.now()+offset}
     };
-    window.__ffFrames=[];
-    window.__ffTransition=false;
-    addEventListener('pagereveal',event=>{
-      if(!event.viewTransition)return;
-      window.__ffTransition=true;
-      let end=false;
-      event.viewTransition.finished.then(()=>end=true,()=>end=true);
-      function observe(){
-        const a=Number(getComputedStyle(document.documentElement,'::view-transition-old(root)').opacity);
-        const b=Number(getComputedStyle(document.documentElement,'::view-transition-new(root)').opacity);
-        if(Number.isFinite(a)&&Number.isFinite(b))window.__ffFrames.push({ms:performance.now(),old:a,new:b});
-        if(!end)requestAnimationFrame(observe);
+    // Sample the actual branded layer on both documents; do not mistake
+    // default pseudo-element opacity for an active native transition.
+    window.__ffWipeFrames=[];
+    let sampling=false;
+    function sample(){
+      const layer=document.querySelector('#ff-page-wipe');
+      if(!layer||layer.hidden){sampling=false;return}
+      const arrow=layer.querySelector('img'),r=arrow.getBoundingClientRect();
+      window.__ffWipeFrames.push({
+        phase:layer.dataset.phase,opacity:Number(getComputedStyle(layer).opacity),
+        width:layer.getBoundingClientRect().width,height:layer.getBoundingClientRect().height,
+        x:r.left+r.width/2,y:r.top+r.height/2,
+        arrowVisible:arrow.naturalWidth>0&&getComputedStyle(arrow).visibility==='visible'
+          &&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight
+      });
+      requestAnimationFrame(sample);
+    }
+    new MutationObserver(()=>{
+      if(document.documentElement?.dataset.transitioning&&!sampling){sampling=true;requestAnimationFrame(sample)}
+    }).observe(document,{subtree:true,attributes:true,attributeFilter:['data-transitioning']});
+    addEventListener('pagehide',()=>{
+      if(window.__ffWipeFrames.some(f=>f.phase==='departing')){
+        sessionStorage.setItem('ff-test-departure-frames',JSON.stringify(window.__ffWipeFrames.filter(f=>f.phase==='departing')));
       }
-      requestAnimationFrame(observe);
     });
   });
   return c;
@@ -237,25 +247,60 @@ try{
       return 'canvas and checklist restored after reload';
     });
     await check('No runtime exceptions '+key,()=>assert.deepEqual(errors,[]));
-    if(key===1366){
-      await check('Root snapshot page transition',async()=>{
-        await open(p,'/');await introDone(p);
-        await p.locator('#nav-links details summary').click();
-        await p.locator(`#nav-links details a[href="${pagePath("/pitchtank")}"]`).click({noWaitAfter:true});
-        await p.waitForURL(url=>url.pathname.replace(/\/+$/,'')===pagePath('/pitchtank'),{waitUntil:'domcontentloaded',timeout:60000});
-        for(let i=0;i<5;i++){
-          await capture(p,join(out,`transition-${i}.png`));
-          await p.waitForTimeout(90);
-        }
-        const state=await p.evaluate(()=>({ran:window.__ffTransition,frames:window.__ffFrames}));
-        await writeFile(join(out,'transition-frames.json'),JSON.stringify(state,null,2));
-        if(!state.ran||state.frames.length<3)return 'NOT RUN';
-        assert(state.frames.every(f=>f.old*f.new<.02),'Simultaneously visible root snapshots');
-        return state.frames.length+' frames sampled';
-      });
-    }
+    await check('Branded arrow page transition '+key,async()=>{
+      await open(p,'/');await introDone(p);
+      await p.evaluate(()=>sessionStorage.removeItem('ff-test-departure-frames'));
+      if(key===375)await p.locator('.mobile-menu').click();
+      await p.locator('#nav-links details summary').click();
+      const link=p.locator(`#nav-links details a[href="${pagePath("/pitchtank")}"]`);
+      await link.click({noWaitAfter:true});
+      await p.waitForURL(url=>url.pathname.replace(/\/+$/,'')===pagePath('/pitchtank'),{waitUntil:'domcontentloaded',timeout:60000});
+      await p.locator('#ff-page-wipe').waitFor({state:'hidden',timeout:15000});
+      const state=await p.evaluate(()=>({
+        departed:JSON.parse(sessionStorage.getItem('ff-test-departure-frames')||'[]'),
+        arrived:window.__ffWipeFrames.filter(f=>f.phase==='arriving'),
+        cleared:!document.documentElement.dataset.transitioning,
+        visibleHeadings:document.querySelectorAll('h1').length
+      }));
+      await writeFile(join(out,'transition-frames-'+key+'.json'),JSON.stringify(state,null,2));
+      const frames=state.departed.filter(f=>f.opacity>=.98&&f.arrowVisible);
+      assert(frames.length>=2,'Arrow not visible on full navy cover: '+JSON.stringify(state));
+      assert(Math.max(...frames.map(f=>f.x))-Math.min(...frames.map(f=>f.x))>key*.20,'Arrow did not travel across screen');
+      assert(frames.every(f=>f.width>=key-20&&f.height>=viewport.height-1),'Incomplete cover');
+      assert(state.arrived.some(f=>f.opacity>.45),'Incoming cover was never painted');
+      assert(state.cleared&&state.visibleHeadings===1,'Overlay or old heading remained');
+      assert.deepEqual(errors,[],'Runtime errors during navigation');
+      return frames.length+' visible flight frames; '+state.arrived.length+' arrival frames; no snapshot overlap';
+    });
     await c.close();
   }
+  await check('Founder stage fits usable viewport',async()=>{
+    const c=await context({width:375,height:667},'reduce');
+    const p=await c.newPage();
+    const measurements=[];
+    const sizes=[[320,568],[375,667],[390,844],[430,932],[667,375],[844,390],[768,1024],[1024,768],[1280,720],[1366,768],[1440,900],[1920,1080],[2560,1080]];
+    try{
+      await open(p,'/meet-da-founder');
+      const stage=p.locator('[data-founder-stage]');
+      for(const [width,height] of sizes){
+        await p.setViewportSize({width,height});
+        await p.waitForFunction(()=>{const s=document.querySelector('[data-founder-stage]');return Math.abs(parseFloat(s.style.getPropertyValue('--founder-available'))-(innerHeight-[...document.querySelectorAll('.nav,.bar')].reduce((n,e)=>n+e.getBoundingClientRect().height,0)-16))<3});
+        await stage.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        const m=await stage.evaluate(el=>{
+          const rect=el.getBoundingClientRect(),image=el.querySelector('img'),art=el.querySelector('.stage-visual').getBoundingClientRect(),caption=el.querySelector('.stage-label').getBoundingClientRect();
+          const sticky=Math.max(...[...document.querySelectorAll('.nav,.bar')].map(e=>e.getBoundingClientRect().bottom));
+          return {top:rect.top,bottom:rect.bottom,height:rect.height,sticky,viewport:innerHeight,artHeight:art.height,artBottom:art.bottom,captionTop:caption.top,captionBottom:caption.bottom,fit:getComputedStyle(image).objectFit,overflow:document.documentElement.scrollWidth>innerWidth+1};
+        });
+        measurements.push({width,viewportHeight:height,...m});
+        assert(m.top>=m.sticky-2&&m.bottom<=height+2,`${width}x${height}: stage outside visible viewport ${JSON.stringify(m)}`);
+        assert(m.artHeight>30&&m.fit==='contain'&&!m.overflow&&m.captionTop>=m.artBottom-1&&m.captionBottom<=m.bottom+1,`${width}x${height}: artwork or caption cropped ${JSON.stringify(m)}`);
+      }
+      return sizes.length+' portrait, landscape, tablet and laptop sizes: full image + caption inside sticky viewport';
+    }finally{
+      await writeFile(join(out,'founder-viewport-measurements.json'),JSON.stringify(measurements,null,2));
+      await c.close();
+    }
+  });
   await check('No horizontal scrolling across 320–1920 px',async()=>{
     const c=await context({width:320,height:768},'reduce');
     const p=await c.newPage();
@@ -273,9 +318,15 @@ try{
   });
   await check('Reduced motion and static artwork',async()=>{
     const c=await context({width:375,height:667},'reduce');const p=await c.newPage();
-    await open(p,'/');assert.equal(await p.locator('.cursor-ring').evaluate(el=>getComputedStyle(el).display),'none');
+    await open(p,'/');assert(await p.locator('#ff-page-wipe').isHidden());assert.equal(await p.locator('.cursor-ring').evaluate(el=>getComputedStyle(el).display),'none');
     assert.equal(await p.locator('h1 .heading-word').count(),0);
-    await open(p,'/meet-da-founder');assert.equal(await p.locator('[data-founder-stage] .curtain').first().evaluate(el=>getComputedStyle(el).display),'none');
+    await p.locator('.mobile-menu').click();
+    await p.locator('#nav-links details summary').click();
+    await p.locator(`#nav-links details a[href="${pagePath("/meet-da-founder")}"]`).click();
+    await p.waitForURL(url=>url.pathname.replace(/\/+$/,'')===pagePath('/meet-da-founder'),{waitUntil:'domcontentloaded'});
+    assert(await p.locator('#ff-page-wipe').isHidden());
+    assert.equal(await p.evaluate(()=>window.__ffWipeFrames.length),0);
+    assert.equal(await p.locator('[data-founder-stage] .curtain').first().evaluate(el=>getComputedStyle(el).display),'none');
     await open(p,'/brandathon');await p.locator('#fishbowl').click();assert(!await p.locator('#fishbowl').evaluate(el=>el.classList.contains('drawing')));
     await c.close();return 'reduced motion does not disable interactive controls';
   });

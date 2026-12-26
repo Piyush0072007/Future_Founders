@@ -1,4 +1,3 @@
-@view-transition{navigation:auto}
 @keyframes sweep{from{clip-path:polygon(0 0,0 0,0 0,0 0)}to{clip-path:polygon(0 0,200% 0,100% 200%,0 200%)}}
 @keyframes fly{from{transform:translate(-25vw,50vh)}to{transform:translate(125vw,-55vh)}}
 @keyframes lift{from{transform:translateY(.55em);opacity:0}}
