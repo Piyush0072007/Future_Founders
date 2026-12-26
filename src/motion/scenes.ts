@@ -98,6 +98,7 @@ export function initFounderReveal(ready:Promise<void>){
   // Reserve the actual stacked sticky headers, not a desktop-only pixel guess.
   // Sizing runs even in reduced motion and before the reveal is initialized.
   const chrome=Array.from(document.querySelectorAll<HTMLElement>('.nav,.bar'));
+  const caption=stage.querySelector<HTMLElement>('.stage-label');
   function fitStage(){
     const sticky=Math.ceil(chrome.reduce((height,node)=>height+node.getBoundingClientRect().height,0));
     const viewport=window.visualViewport;
@@ -105,6 +106,8 @@ export function initFounderReveal(ready:Promise<void>){
     stage.style.setProperty('--founder-sticky',sticky+'px');
     document.documentElement.style.setProperty('--founder-page-sticky',sticky+'px');
     stage.style.setProperty('--founder-available',Math.max(0,Math.floor(height-sticky-16))+'px');
+    const measured=Math.ceil(caption?.getBoundingClientRect().height||72);
+    stage.style.setProperty('--stage-caption-height',measured+'px');
   }
   fitStage();
   addEventListener('resize',fitStage,{passive:true});
@@ -112,6 +115,7 @@ export function initFounderReveal(ready:Promise<void>){
   if('ResizeObserver' in window){
     const sizing=new ResizeObserver(fitStage);
     chrome.forEach(node=>sizing.observe(node));
+    if(caption)sizing.observe(caption);
   }
   const replay=document.querySelector<HTMLButtonElement>('#replay-stage');
   const media=matchMedia('(prefers-reduced-motion: reduce)');
@@ -197,10 +201,49 @@ export function initThread(ready:Promise<void>){
   });
 }
 
+// The founder hero has a one-shot entrance, distinct from the replayable
+// scroll stage. It waits for the actual wipe, and for the art to be visible
+// on small screens, before advancing any animation time.
+function initFounderHero(ready:Promise<void>){
+  const hero=document.querySelector<HTMLElement>('.signature-meet-da-founder');
+  if(!hero)return;
+  const media=matchMedia('(prefers-reduced-motion: reduce)');
+  hero.dataset.heroManaged='';
+  let entered=false,visible=false,opened=false;
+  const sync=()=>{
+    if(media.matches){opened=true;hero.dataset.heroCurtains='open';return}
+    if(opened)return;
+    if(!entered||!visible||document.hidden){
+      if(hero.dataset.heroCurtains==='opening')hero.dataset.heroPaused='';
+      return;
+    }
+    delete hero.dataset.heroPaused;
+    hero.dataset.heroCurtains='opening';
+  };
+  if(!media.matches)hero.dataset.heroCurtains='waiting';
+  else sync();
+  const curtain=hero.querySelector('.curtain-left');
+  curtain?.addEventListener('animationend',e=>{
+    if((e as AnimationEvent).animationName!=='ff-founder-hero-open')return;
+    opened=true;hero.dataset.heroCurtains='open';delete hero.dataset.heroPaused;
+  });
+  if('IntersectionObserver'in window){
+    const observer=new IntersectionObserver(entries=>{
+      visible=entries.some(e=>e.isIntersecting&&e.intersectionRatio>=.55);
+      sync();
+    },{threshold:[0,.55]});
+    observer.observe(hero);
+  }else visible=true;
+  document.addEventListener('visibilitychange',sync);
+  media.addEventListener?.('change',sync);
+  void ready.then(()=>{entered=true;sync()});
+}
+
 // Signature art and the Brandathon clock remain independent of animation packages.
 export function initScenes(ready:Promise<void>){
   const visuals=Array.from(document.querySelectorAll<HTMLElement>('[data-signature],.experience-card'));
   initFounderReveal(ready);
+  initFounderHero(ready);
   initThread(ready);
   const briefRing=document.querySelector<HTMLElement>('.brief-ring');
   let active=false,raf=0;

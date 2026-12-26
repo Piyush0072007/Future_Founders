@@ -36,3 +36,18 @@ const {kind}=Astro.props;
     <figcaption class="signature-label">{event.founderName??event.founderPlaceholder}</figcaption>
   </>}
 </figure>
+
+{kind==='meet-da-founder' && <script is:inline>
+  // Set the closed pose in the same parse turn, before the first frame.
+  // If the client module never runs, release the static scene after a bounded wait.
+  (() => {
+    const hero = document.querySelector('.signature-meet-da-founder');
+    if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    hero.dataset.heroCurtains = 'waiting';
+    setTimeout(() => {
+      if (hero.dataset.heroCurtains === 'waiting' && !hero.hasAttribute('data-hero-managed')) {
+        delete hero.dataset.heroCurtains;
+      }
+    }, 4000);
+  })();
+</script>}

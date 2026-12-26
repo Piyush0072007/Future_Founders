@@ -97,10 +97,16 @@
   .signature-scene[data-scene-live] .signature-beam{animation:ff-beam 5s ease-in-out infinite alternate}
   .signature-scene[data-scene-live] .beam-right{animation-direction:alternate-reverse}
   .signature-scene[data-scene-live] .signature-watch-ring{animation:watch-sweep 5s ease-in-out infinite alternate}
-  .signature-meet-da-founder[data-scene-live] .curtain{animation:curtain-open 1.45s var(--ease) both;opacity:1}
-  .signature-meet-da-founder[data-scene-live] .curtain-left{--curtain-dir:-96%}
-  .signature-meet-da-founder[data-scene-live] .curtain-right{--curtain-dir:96%}
-  .signature-meet-da-founder[data-scene-live] .stage-spotlight{animation:light-up 1.6s var(--ease) both}
+  .signature-meet-da-founder[data-hero-curtains="waiting"] .curtain,
+  .signature-meet-da-founder[data-hero-curtains="opening"] .curtain{opacity:1;z-index:4}
+  .signature-meet-da-founder .curtain-left{--curtain-dir:-102%}
+  .signature-meet-da-founder .curtain-right{--curtain-dir:102%}
+  .signature-meet-da-founder[data-hero-curtains="opening"] .curtain{animation:ff-founder-hero-open 2.8s cubic-bezier(.34,.04,.22,1) .32s both}
+  .signature-meet-da-founder[data-hero-curtains="waiting"] .stage-spotlight{opacity:0}
+  .signature-meet-da-founder[data-hero-curtains="opening"] .stage-spotlight{animation:light-up 2.8s ease-in-out .32s both}
+  .signature-meet-da-founder[data-hero-curtains="waiting"] .signature-label{opacity:0}
+  .signature-meet-da-founder[data-hero-curtains="opening"] .signature-label{animation:ff-founder-hero-caption 3.12s ease-out both}
+  .signature-meet-da-founder[data-hero-paused] *{animation-play-state:paused!important}
   .signature-brandathon[data-scene-live] img{animation:bowl-arrival .85s var(--ease) both}
   .signature-scene:not([data-scene-live]) .signature-beam,.signature-scene:not([data-scene-live]) .signature-watch-ring{animation-play-state:paused}
   .magnetic:hover{box-shadow:0 0 0 2px var(--gold),0 8px 28px #ff7a0e45}
@@ -208,3 +214,9 @@
   .stage-replay-row{display:none}
   .from-to svg{clip-path:none!important}
 }
+
+@keyframes ff-founder-hero-open{from{transform:translateX(0)}to{transform:translateX(var(--curtain-dir))}}
+@keyframes ff-founder-hero-caption{0%,55%{opacity:0}100%{opacity:1}}
+
+.signature-meet-da-founder{aspect-ratio:16/9}
+.signature-meet-da-founder img{display:block;object-fit:cover;object-position:center}

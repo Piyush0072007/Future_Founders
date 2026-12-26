@@ -44,7 +44,7 @@ async function context(viewport,reducedMotion='no-preference'){
       if(!layer||layer.hidden){sampling=false;return}
       const arrow=layer.querySelector('img'),r=arrow.getBoundingClientRect();
       window.__ffWipeFrames.push({
-        phase:layer.dataset.phase,opacity:Number(getComputedStyle(layer).opacity),
+        phase:layer.dataset.phase,theme:layer.dataset.theme,background:getComputedStyle(layer).backgroundImage,opacity:Number(getComputedStyle(layer).opacity),
         width:layer.getBoundingClientRect().width,height:layer.getBoundingClientRect().height,
         x:r.left+r.width/2,y:r.top+r.height/2,
         arrowVisible:arrow.naturalWidth>0&&getComputedStyle(arrow).visibility==='visible'
@@ -268,9 +268,42 @@ try{
       assert(Math.max(...frames.map(f=>f.x))-Math.min(...frames.map(f=>f.x))>key*.20,'Arrow did not travel across screen');
       assert(frames.every(f=>f.width>=key-20&&f.height>=viewport.height-1),'Incomplete cover');
       assert(state.arrived.some(f=>f.opacity>.45),'Incoming cover was never painted');
+      assert([...state.arrived,...state.departed].every(f=>f.theme==='stage'),'PitchTank must use its stage theme');
       assert(state.cleared&&state.visibleHeadings===1,'Overlay or old heading remained');
       assert.deepEqual(errors,[],'Runtime errors during navigation');
       return frames.length+' visible flight frames; '+state.arrived.length+' arrival frames; no snapshot overlap';
+    });
+    await check('Destination theme and founder hero entrance '+key,async()=>{
+      // Start on the dark stage, then enter a light page using the actual menu.
+      await open(p,'/pitchtank');await introDone(p);
+      const navigate=async(slug)=>{
+        if(key===375)await p.locator('.mobile-menu').click();
+        await p.locator('#nav-links details summary').click();
+        await p.locator(`#nav-links details a[href="${pagePath('/'+slug)}"]`).click({noWaitAfter:true});
+        await p.waitForURL(url=>url.pathname.replace(/\/+$/,'')===pagePath('/'+slug),{waitUntil:'domcontentloaded'});
+      };
+      await navigate('brandathon');
+      await p.locator('#ff-page-wipe').waitFor({state:'hidden'});
+      const brand=await p.evaluate(()=>[...JSON.parse(sessionStorage.getItem('ff-test-departure-frames')||'[]'),...window.__ffWipeFrames]);
+      assert(brand.some(f=>f.phase==='departing')&&brand.some(f=>f.phase==='arriving'));
+      assert(brand.every(f=>f.theme==='brand'&&f.background.includes('rgb(255, 223, 185)')),'warm Brandathon on both documents');
+      await navigate('meet-da-founder');
+      const hero=p.locator('.signature-meet-da-founder');
+      await hero.waitFor();
+      const initial=await hero.getAttribute('data-hero-curtains');
+      assert(['waiting','opening'].includes(initial),'hero must not start open');
+      if(key===375)await hero.scrollIntoViewIfNeeded();
+      await p.waitForFunction(()=>document.querySelector('.signature-meet-da-founder')?.dataset.heroCurtains==='opening');
+      const start=await hero.locator('.curtain-left').evaluate(el=>({duration:getComputedStyle(el).animationDuration,delay:getComputedStyle(el).animationDelay,opacity:getComputedStyle(el).opacity}));
+      assert.equal(start.duration,'2.8s');assert.equal(start.delay,'0.32s');assert.equal(start.opacity,'1');
+      assert(await p.locator('#ff-page-wipe').isHidden(),'curtains begin after navigation');
+      await capture(p,join(out,'founder-hero-opening-'+key+'.png'));
+      await p.waitForFunction(()=>document.querySelector('.signature-meet-da-founder')?.dataset.heroCurtains==='open',undefined,{timeout:10000});
+      await capture(p,join(out,'founder-hero-open-'+key+'.png'));
+      await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));
+      await hero.scrollIntoViewIfNeeded();
+      assert.equal(await hero.getAttribute('data-hero-curtains'),'open','no restart while scrolling');
+      return 'Both Brandathon wipe phases warm; founder curtains '+start.delay+' + '+start.duration+'; open once, after wipe';
     });
     await c.close();
   }
@@ -289,13 +322,14 @@ try{
         const m=await stage.evaluate(el=>{
           const rect=el.getBoundingClientRect(),image=el.querySelector('img'),art=el.querySelector('.stage-visual').getBoundingClientRect(),caption=el.querySelector('.stage-label').getBoundingClientRect();
           const sticky=Math.max(...[...document.querySelectorAll('.nav,.bar')].map(e=>e.getBoundingClientRect().bottom));
-          return {top:rect.top,bottom:rect.bottom,height:rect.height,sticky,viewport:innerHeight,artHeight:art.height,artBottom:art.bottom,captionTop:caption.top,captionBottom:caption.bottom,fit:getComputedStyle(image).objectFit,overflow:document.documentElement.scrollWidth>innerWidth+1};
+          return {top:rect.top,bottom:rect.bottom,height:rect.height,sticky,viewport:innerHeight,artHeight:art.height,artBottom:art.bottom,captionTop:caption.top,captionBottom:caption.bottom,fit:getComputedStyle(image).objectFit,artWidth:art.width,imageWidth:image.getBoundingClientRect().width,imageHeight:image.getBoundingClientRect().height,overflow:document.documentElement.scrollWidth>innerWidth+1};
         });
         measurements.push({width,viewportHeight:height,...m});
+        if([375,1366,1920].includes(width)) await capture(p,join(out,'founder-fit-'+width+'.png'));
         assert(m.top>=m.sticky-2&&m.bottom<=height+2,`${width}x${height}: stage outside visible viewport ${JSON.stringify(m)}`);
-        assert(m.artHeight>30&&m.fit==='contain'&&!m.overflow&&m.captionTop>=m.artBottom-1&&m.captionBottom<=m.bottom+1,`${width}x${height}: artwork or caption cropped ${JSON.stringify(m)}`);
+        assert(m.artHeight>30&&m.fit==='cover'&&Math.abs(m.imageWidth-m.artWidth)<1&&Math.abs(m.imageHeight-m.artHeight)<1&&!m.overflow&&m.captionTop>=m.artBottom-1&&m.captionBottom<=m.bottom+1,`${width}x${height}: artwork or caption cropped ${JSON.stringify(m)}`);
       }
-      return sizes.length+' portrait, landscape, tablet and laptop sizes: full image + caption inside sticky viewport';
+      return sizes.length+' portrait, landscape, tablet and laptop sizes: edge-to-edge artwork + caption inside sticky viewport';
     }finally{
       await writeFile(join(out,'founder-viewport-measurements.json'),JSON.stringify(measurements,null,2));
       await c.close();
@@ -327,6 +361,7 @@ try{
     assert(await p.locator('#ff-page-wipe').isHidden());
     assert.equal(await p.evaluate(()=>window.__ffWipeFrames.length),0);
     assert.equal(await p.locator('[data-founder-stage] .curtain').first().evaluate(el=>getComputedStyle(el).display),'none');
+    assert.equal(await p.locator('.signature-meet-da-founder .curtain').first().evaluate(el=>getComputedStyle(el).display),'none');
     await open(p,'/brandathon');await p.locator('#fishbowl').click();assert(!await p.locator('#fishbowl').evaluate(el=>el.classList.contains('drawing')));
     await c.close();return 'reduced motion does not disable interactive controls';
   });

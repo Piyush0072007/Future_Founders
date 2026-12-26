@@ -1,5 +1,6 @@
-/* Preserve the FULL original 16:9 stage artwork. The image and the label
-   share the viewport budget; neither the chair nor the curtains are cropped. */
+/* The caption shares the viewport budget with the stage. Match the frame to
+   the artwork aspect using the measured caption; fill the remaining edge
+   pixels on extreme short screens rather than showing blue side gutters. */
 html:has(.founder-stage) { scroll-padding-top: var(--founder-page-sticky, 148px); }
 .founder-section .founder-stage {
   --founder-sticky: 148px;
@@ -9,7 +10,7 @@ html:has(.founder-stage) { scroll-padding-top: var(--founder-page-sticky, 148px)
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: min(100%, max(360px, calc((var(--stage-cap) - 72px) * 1.77778)));
+  max-width: min(100%, max(280px, calc((var(--stage-cap) - var(--stage-caption-height, 72px)) * 1.77778)));
   min-height: 0;
   max-height: var(--stage-cap);
   aspect-ratio: auto;
@@ -31,8 +32,8 @@ html:has(.founder-stage) { scroll-padding-top: var(--founder-page-sticky, 148px)
 .founder-stage .stage-visual picture,
 .founder-stage .stage-visual img {
   display: block;
-  object-fit: contain;
-  object-position: center;
+  object-fit: cover;
+  object-position: center 64%;
 }
 .founder-section .founder-stage .stage-label {
   position: relative;
