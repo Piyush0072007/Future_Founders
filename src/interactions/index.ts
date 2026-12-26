@@ -1,3 +1,4 @@
+import { withBase } from '../config/paths';
 import {event,pages,closeForm} from '../config/event';
 import {copy,read,save} from './storage';
 import {initCountdown} from './countdown';
@@ -91,7 +92,7 @@ function checklist(){
  update(false);
 }
 function share(){
- const i=Number(el('main')?.dataset.page||0),url=location.origin+'/'+pages[i][0],text=pages[i][3]+' '+event.dateShort+', CPU Raipur. Free entry.';
+ const i=Number(el('main')?.dataset.page||0),url=location.origin+withBase(pages[i][0]),text=pages[i][3]+' '+event.dateShort+', CPU Raipur. Free entry.';
  all('[data-share],[data-copy]').forEach(btn=>btn.onclick=async()=>{
  if(btn.hasAttribute('data-share')&&navigator.share){try{await navigator.share({title:document.title,text,url});return}catch(e){if((e as Error).name==='AbortError')return}}
  btn.textContent=await copy(btn.hasAttribute('data-copy')?url:text+' '+url)?'Copied!':'Copy unavailable'
@@ -99,7 +100,7 @@ function share(){
  all<HTMLAnchorElement>('[data-friend]').forEach(a=>a.href='https://wa.me/?text='+encodeURIComponent(text+' '+url))
  if(closeForm&&Date.now()>=Date.parse(event.deadline))all<HTMLAnchorElement>('a').filter(a=>a.href===event.registration||a.textContent==='Register free').forEach(a=>{a.removeAttribute('href');a.textContent='Registration closed'})
 }
-function logoLaunch(){const launch=el<HTMLButtonElement>('.arrow-launch');launch?.addEventListener('click',()=>{if(reduced())return;const rect=launch.getBoundingClientRect();const img=document.createElement('img');img.src='/assets/arrow.png';img.alt='';img.className='arrow-flight';img.style.left=rect.left+'px';img.style.top=rect.top+'px';document.body.append(img);const animation=img.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+Math.max(100,innerWidth-rect.left)+'px,-'+Math.max(100,rect.top+100)+'px) scale(.7)',opacity:0}],{duration:950,easing:'cubic-bezier(.16,1,.3,1)'});animation.finished.then(()=>img.remove()).catch(()=>img.remove())})}
+function logoLaunch(){const launch=el<HTMLButtonElement>('.arrow-launch');launch?.addEventListener('click',()=>{if(reduced())return;const rect=launch.getBoundingClientRect();const img=document.createElement('img');img.src=withBase('/assets/arrow.png');img.alt='';img.className='arrow-flight';img.style.left=rect.left+'px';img.style.top=rect.top+'px';document.body.append(img);const animation=img.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+Math.max(100,innerWidth-rect.left)+'px,-'+Math.max(100,rect.top+100)+'px) scale(.7)',opacity:0}],{duration:950,easing:'cubic-bezier(.16,1,.3,1)'});animation.finished.then(()=>img.remove()).catch(()=>img.remove())})}
 function qr(){
  // Build generates a no-JS fallback; the client regenerates from the exact canonical form URL.
  const node=el<HTMLImageElement>('#register-qr');if(!node)return;

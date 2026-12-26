@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../config/paths';
 import {event} from '../config/event';
 import Logo from '../components/Logo.astro';
 import Countdown from '../components/Countdown.astro';
@@ -8,7 +9,7 @@ import Countdown from '../components/Countdown.astro';
     <div class="eyebrow"><span class="small-line"></span> <span>{event.arena}</span> <span class="eyebrow-separator">/</span> <span class="event-date">{event.dateShort}</span></div>
     <div class="hero-brand">
       <Logo eager class="hero-logo"/>
-      <button class="arrow-launch" type="button" aria-label="Launch the Future Founders arrow"><img src="/assets/arrow.png" width="151" height="132" alt=""/></button>
+      <button class="arrow-launch" type="button" aria-label="Launch the Future Founders arrow"><img src={withBase("/assets/arrow.png")} width="151" height="132" alt=""/></button>
     </div>
     <p class="hero-tagline">{event.tagline}</p>
     <h1 id="hero-title">{event.heroLead} <em>{event.heroAccent}</em></h1>
@@ -20,7 +21,7 @@ import Countdown from '../components/Countdown.astro';
     <div class="hero-meta"><span class="free-pill">FREE ENTRY</span><span>{event.venue}, Raipur</span><span>Class 9 – Undergraduate</span></div>
   </div>
   <div class="hero-art">
-    <div class="hero-art-image"><picture><source media="(max-width: 600px)" srcset="/assets/hero-600.webp"/><img src="/assets/hero.webp" alt="" width="960" height="1200" fetchpriority="high"/></picture></div>
+    <div class="hero-art-image"><picture><source media="(max-width: 600px)" srcset={withBase("/assets/hero-600.webp")}/><img src={withBase("/assets/hero.webp")} alt="" width="960" height="1200" fetchpriority="high"/></picture></div>
     <canvas class="ambient" aria-hidden="true"></canvas>
     <div class="art-top"><span class="status-line"></span><span>Presented by {event.organizer} · Part of the {event.conclave}</span></div>
     <div class="art-caption"><p>{event.posterLine}</p><Countdown target={event.startDate} label="The stage opens in"/></div>

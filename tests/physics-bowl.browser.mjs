@@ -3,26 +3,17 @@
    FF_SOFTWARE_GL=1 is for headless test runners with software GPU support.
    This runner never sends a registration or contacts a third-party service. */
 import assert from 'node:assert/strict';
-import {createServer} from 'node:http';
-import {readFile,mkdir,writeFile,readdir} from 'node:fs/promises';
-import {resolve,extname,join,sep} from 'node:path';
+import {mkdir,writeFile,readdir} from 'node:fs/promises';
+import {resolve,join} from 'node:path';
+import {startPagesServer,pagePath,launchOptions} from './pages-server.mjs';
 import {chromium} from 'playwright';
 
 const root=resolve('dist'),out=resolve('.astro/physics-bowl');
 await mkdir(out,{recursive:true});
 const routes=['/','/pitchtank','/brandathon','/meet-da-founder','/founders-canvas','/register'];
-const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.wasm':'application/wasm','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff':'font/woff','.woff2':'font/woff2','.ics':'text/calendar','.webmanifest':'application/manifest+json','.xml':'application/xml','.txt':'text/plain'};
 const chunks=(await readdir(join(root,'_astro'))).filter(name=>/^(PhysicsBowl|client\.)/.test(name));
-const server=createServer(async(req,res)=>{
-  const path=new URL(req.url,'http://127.0.0.1').pathname;
-  let file=resolve(root,'.'+decodeURIComponent(path));
-  if(file!==root&&!file.startsWith(root+sep)){res.writeHead(403).end();return;}
-  if(!extname(file))file=join(file,'index.html');
-  try{res.writeHead(200,{'content-type':types[extname(file)]||'application/octet-stream'}).end(await readFile(file));}
-  catch{res.writeHead(404).end();}
-});
-await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const base='http://127.0.0.1:'+server.address().port;
+const {server,origin}=await startPagesServer();
+const base=origin+pagePath('/').replace(/\/+$/,'');
 const results=[];let browser;
 const captures=[];
 const capture=async(page,name)=>{
@@ -35,6 +26,7 @@ const capture=async(page,name)=>{
   }catch(error){captures.push({name,status:'FAIL',evidence:String(error)});console.error('SCREENSHOT FAIL',name,String(error));}
 };
 const check=async(name,run)=>{
+  if(process.env.FF_TEST_FILTER&&!name.includes(process.env.FF_TEST_FILTER))return;
   try{const evidence=await run();results.push({name,status:'PASS',evidence});console.log('PASS',name,evidence);}
   catch(error){results.push({name,status:'FAIL',evidence:String(error)});console.error('FAIL',name,String(error));}
 };
@@ -43,7 +35,7 @@ const setup=async(options={})=>{
   const page=await context.newPage();const requests=[],errors=[];
   page.on('request',request=>requests.push(request.url()));
   page.on('pageerror',error=>errors.push(error.message));
-  await page.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+  await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
   const draw=async(method='click')=>{
     const bowl=page.locator('#fishbowl');
     if(method==='tap'||method==='click'){
@@ -63,7 +55,7 @@ const setup=async(options={})=>{
   return {context,page,requests,errors,draw,heavy:()=>requests.filter(url=>chunks.some(name=>url.endsWith('/'+name)))};
 };
 try{
-  browser=await chromium.launch({headless:true,executablePath:process.env.FF_CHROMIUM_PATH||undefined,args:process.env.FF_SOFTWARE_GL==='1'?['--no-sandbox','--disable-dev-shm-usage','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-zygote','--in-process-gpu']:[]});
+  browser=await chromium.launch(launchOptions());
   await check('Other five routes load no React or physics chunks',async()=>{
     for(const route of routes.filter(x=>x!=='/brandathon')){
       const t=await setup();await t.page.goto(base+route);await t.page.waitForTimeout(500);
@@ -159,5 +151,5 @@ try{
 }finally{
   await browser?.close();await new Promise(resolve=>server.close(resolve));
   await writeFile(join(out,'report.json'),JSON.stringify({results,captures},null,2));
-  if(results.some(r=>r.status==='FAIL'))process.exitCode=1;
+  if(!results.length||results.some(r=>r.status==='FAIL'))process.exitCode=1;
 }

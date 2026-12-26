@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../config/paths';
 import {event} from '../config/event';
 const facts=[['Date',event.dateLabel],['Venue',event.venue+', '+event.city],['Eligibility',event.eligibility],['Dress code',event.dress],['Travel',event.travel],['Preparation',event.preparation]];
 ---
@@ -6,7 +7,7 @@ const facts=[['Date',event.dateLabel],['Venue',event.venue+', '+event.city],['El
   <div class="wrap">
     <div class="section-heading reveal"><div class="eyebrow"><span class="small-line"></span> Know before you arrive</div><h2>Prepare for <em>launch.</em></h2></div>
     <div class="guide-grid">
-      <div class="guide-facts"><h3>On the day</h3><dl>{facts.map(([key,val])=><div><dt>{key}</dt><dd>{val}</dd></div>)}</dl><a class="button outline" id="calendar-download" href="/future-founders.ics" download="future-founders.ics"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18m-9 2v6m-3-3h6"/></svg>Add to calendar</a></div>
+      <div class="guide-facts"><h3>On the day</h3><dl>{facts.map(([key,val])=><div><dt>{key}</dt><dd>{val}</dd></div>)}</dl><a class="button outline" id="calendar-download" href={withBase("/future-founders.ics")} download="future-founders.ics"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18m-9 2v6m-3-3h6"/></svg>Add to calendar</a></div>
       <div class="checklist"><div class="check-head"><h3>Your checklist</h3><strong id="check-number">0/5</strong></div><div class="progress-track" role="progressbar" aria-label="Preparation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="check-progress"></div></div>
         <div class="check-items">{event.checklist.map((item,i)=><label><input type="checkbox" data-check={i}/><span class="check-text">{item}</span></label>)}</div>
         <p id="check-status" aria-live="polite">Start ticking off your launch list.</p><div class="confetti" aria-hidden="true"></div>

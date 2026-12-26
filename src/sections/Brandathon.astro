@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../config/paths';
 import {event} from '../config/event';
 import PhysicsBowl from '../components/physics/PhysicsBowl';
 import '../styles/physics-bowl.css';
@@ -12,7 +13,7 @@ import '../styles/physics-bowl.css';
       <div class="bowl-stack" data-bowl-stack>
       <PhysicsBowl client:visible={{rootMargin: "0px"}} />
       <button id="fishbowl" class="fishbowl" type="button" aria-label="Draw a random example creative brief" aria-describedby="bowl-instructions">
-        <span class="bowl-art"><img loading="lazy" src="/assets/bowl.webp" alt="Glass fish bowl filled with thermocol balls" width="720" height="720"/><span class="bowl-light" aria-hidden="true"></span></span>
+        <span class="bowl-art"><img loading="lazy" src={withBase("/assets/bowl.webp")} alt="Glass fish bowl filled with thermocol balls" width="720" height="720"/><span class="bowl-light" aria-hidden="true"></span></span>
         <span class="bowl-pick" aria-hidden="true"></span>
         <span class="draw-ball" aria-hidden="true"><span class="ball-half ball-top"></span><span class="ball-half ball-bottom"></span></span>
         <span class="brief-slip" aria-hidden="true"><span class="brief-slip-label">✦ &nbsp; EXAMPLE BRIEF</span><strong id="brief-slip-text"></strong></span>
